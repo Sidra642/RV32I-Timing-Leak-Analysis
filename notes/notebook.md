@@ -50,3 +50,14 @@ The trace showed one line per real instruction and no extra lines around the sta
 **Halt loop.** After the program, `jal x0, halt` retires every 3 cycles (cycles 13, 16, 19, ...). The jump resolves in EX and redirects the PC, so the two younger instructions behind it are flushed each time. That gives one useful retirement per 3 cycles, which is my taken-jump penalty. For Part C the finder must stop at a fixed cycle count or at the first repeated halt PC, so the repeats are not compared as if they were timing differences.
 
 **Unused operands.** The first line `RET 4 00000000 - 00000000 0000003c` has `opB = 0000003c` for `addi x1,x0,5`. That value is the reset value of `x5` (60 = 0x3c): the immediate bits of the instruction happen to select `x5` as `rs2`. The hardware reads it, but the instruction does not use it. So the operand columns are only meaningful for instructions that use them. For the second contract (reveal operands of variable-time instructions) the finder must pick operands by opcode and not include the raw columns for every instruction. Otherwise unused register values would make runs look different when they are not.
+
+
+
+### Day 4 : Part A complete
+
+- rv32ui gate: 40 passed, 2 expected failures (ma_data, fence_i), 0 unexpected.
+- rv32um not run: no RV32M implemented; third timing feature is the silent-store skip.
+- Wrote design_note.md: block diagram, latency table (all 6 cases measured),
+  contract reasoning (cache compliant, silent-store skip violates), gate summary,
+  honest limitations (tags-only cache, false load-use stall on unused rs2 field).
+- Part A done. Next: Part B — cache attack and silent-store attack.
