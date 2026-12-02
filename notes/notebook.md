@@ -61,3 +61,18 @@ The trace showed one line per real instruction and no extra lines around the sta
   contract reasoning (cache compliant, silent-store skip violates), gate summary,
   honest limitations (tags-only cache, false load-use stall on unused rs2 field).
 - Part A done. Next: Part B — cache attack and silent-store attack.
+
+### Day 6: Part B complete
+
+- Attack 1 (cache prime+probe): 16/16 secrets recovered.
+- Attack 2 (silent-store contract violation): 16/16 secrets recovered.
+- Dead end: first version of attack_silentstore.py fell through into the
+  victim: label on the last loop iteration (missing jump-over, only needed
+  once after the loop, accidentally placed inside it during a hand-edit).
+  This produced an infinite loop and a nonsense 1442-cycle "measurement"
+  for secret=15 -- a good concrete example of a program bug masquerading
+  as a timing signal, which is exactly the program-leak-vs-hardware-leak
+  distinction Part C has to get right automatically.
+- Wrote notes/attack_explanation.md with both plots cited and the
+  "harder on real hardware" paragraph.
+- Part B done. Next: Part C -- automated leak finder.
