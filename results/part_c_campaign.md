@@ -3,8 +3,8 @@
 seeds=5, max_programs/seed=100, body length=40 instructions
 
 Total pairs run: 500  
-Wall time: 34.7 s  
-**Throughput: 14.42 pairs/second**
+Wall time: 34.8 s  
+**Throughput: 14.39 pairs/second**
 
 ## Per-seed results (primary contract: constant_time)
 
