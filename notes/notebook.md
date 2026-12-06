@@ -76,3 +76,21 @@ The trace showed one line per real instruction and no extra lines around the sta
 - Wrote notes/attack_explanation.md with both plots cited and the
   "harder on real hardware" paragraph.
 - Part B done. Next: Part C -- automated leak finder.
+
+### Day 8: shrinker limitation found and fixed
+
+- find_leaks.py's campaign (5 seeds, 100 programs/seed) found 5/5 planted
+  leaks, 0 false leaks on the cache, as hoped -- but every shrunk example
+  came back at (almost) its full ~40-line size, "shrunk" in a single
+  41-call pass that changed nothing.
+- Cause: with such a small register pool (x0-x8, x20, x21), almost every
+  instruction reads a register some earlier instruction wrote. Removing
+  any ONE instruction perturbs some unrelated LATER instruction's input,
+  which can shift the trace/timing for reasons unconnected to the real
+  leak -- so single-line nop substitution essentially never succeeds on
+  real random programs, even though it worked perfectly on the synthetic
+  hand-built self-test (where the filler lines were genuinely inert).
+- Fix: added a ddmin-style chunk-removal phase before the single-line
+  sweep -- try nop-ing large contiguous blocks first, halving block size
+  each round. This lets an entire unrelated tail of the program be removed
+  at once, which plain single-line removal could never do.
