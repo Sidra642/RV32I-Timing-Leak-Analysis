@@ -3,8 +3,8 @@
 seeds=5, max_programs/seed=100, body length=40 instructions
 
 Total pairs run: 500  
-Wall time: 35.1 s  
-**Throughput: 14.23 pairs/second**
+Wall time: 58.9 s  
+**Throughput: 8.49 pairs/second**
 
 ## Per-seed results (primary contract: constant_time)
 
@@ -20,7 +20,7 @@ Wall time: 35.1 s
 
 ## Smallest leaking program found, per seed (after shrinking)
 
-**seed 0** (found at program 11, shrunk with 41 trial runs):
+**seed 0** (found at program 11, shrunk with 119 trial runs):
 ```
 addi x30, x0, 32
 ori x8, x8, -493
@@ -69,7 +69,7 @@ or x21, x3, x2
 ```
 Contains a store instruction: **True** (the silent-store skip only ever fires on a store -- a shrunk leak with no store would need separate explanation)
 
-**seed 1** (found at program 19, shrunk with 41 trial runs):
+**seed 1** (found at program 19, shrunk with 119 trial runs):
 ```
 addi x30, x0, 32
 ori x21, x21, 988
@@ -118,7 +118,7 @@ sh x2, 70(x30)
 ```
 Contains a store instruction: **True** (the silent-store skip only ever fires on a store -- a shrunk leak with no store would need separate explanation)
 
-**seed 2** (found at program 1, shrunk with 41 trial runs):
+**seed 2** (found at program 1, shrunk with 119 trial runs):
 ```
 addi x30, x0, 32
 jal x21, L5
@@ -167,7 +167,7 @@ sltu x4, x0, x4
 ```
 Contains a store instruction: **True** (the silent-store skip only ever fires on a store -- a shrunk leak with no store would need separate explanation)
 
-**seed 3** (found at program 33, shrunk with 41 trial runs):
+**seed 3** (found at program 33, shrunk with 121 trial runs):
 ```
 addi x30, x0, 32
 slti x4, x3, 1914
@@ -215,7 +215,7 @@ slti x20, x2, -1663
 ```
 Contains a store instruction: **True** (the silent-store skip only ever fires on a store -- a shrunk leak with no store would need separate explanation)
 
-**seed 4** (found at program 1, shrunk with 41 trial runs):
+**seed 4** (found at program 1, shrunk with 119 trial runs):
 ```
 addi x30, x0, 32
 slli x8, x21, 7
