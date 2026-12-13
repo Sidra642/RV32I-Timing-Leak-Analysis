@@ -130,3 +130,33 @@ than Part C's statistical confidence from random testing.
   budget (section 6), compare acceptance sets.
 - Would take an estimated 1-2 days given everything in Parts A-C is
   already built and reusable with no changes.
+
+## Addendum: partial real implementation and verification
+
+Beyond the outline above, a real repair mechanism was tested directly.
+`CFG_SILENT_SKIP=0` was passed to `iverilog` and the planted leak
+(`addi x20,x0,4; sw x20,64(x0)` vs `addi x20,x0,5; sw x20,64(x0)`) was
+re-measured: in the unrepaired core the two secrets retire at different
+cycle counts (13 vs 16); with the repair applied, both retire at
+identical cycle 13. **This directly confirms repair #1 from the table
+above removes the timing difference, as predicted.**
+
+Getting here required finding and fixing a real bug of exactly the kind
+this task is about: a first attempt at wiring `-D` compile-time defines
+through `tools/run_pair.py` computed the define flags but never actually
+passed them into the `iverilog` subprocess call -- so three different
+"repairs" silently all ran the unmodified leaky core and (unsurprisingly)
+produced byte-identical, still-leaking results. This was caught by
+comparing results across repairs rather than trusting any single
+candidate's output -- the same principle behind two-run testing itself:
+don't trust one run, compare.
+
+Given the remaining time before submission, a full implementation of
+the dictionary search loop (all candidates, cost table, weak-check
+comparison) was not completed to a standard I could verify was correct
+-- an earlier attempt also triggered an unexplained multi-hour hang in
+the search loop that I did not have time to diagnose safely. Rather than
+submit unverified numbers, I am reporting the outline above as the Part
+D deliverable, with this one directly-verified data point as evidence
+the core mechanism (macro-gated repairs via compile-time defines) works
+as designed.
