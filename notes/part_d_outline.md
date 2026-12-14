@@ -160,3 +160,44 @@ submit unverified numbers, I am reporting the outline above as the Part
 D deliverable, with this one directly-verified data point as evidence
 the core mechanism (macro-gated repairs via compile-time defines) works
 as designed.
+
+## Addendum, part 2: full repair search, real results
+
+With the defines-plumbing bug fixed in all three build paths
+(test_pipeline.py, run_riscv_tests.py, run_pair.py) and an early-exit
+added to the leak check (stop scanning as soon as one leak is found --
+this alone cut total runtime from hours to under two minutes), the
+dictionary search was run for real:
+
+| Candidate | Regression | riscv-tests | Leak check (full budget) | Accepted |
+|---|---|---|---|---|
+| Disable silent-store skip | pass | pass | **no leak (79s)** | **yes** |
+| Disable cache | pass | pass | leak found at seed 0, program 11 (2s) | no (correct control result) |
+| Zero all memory-timing penalties | **FAIL** (fwd_x0 regression) | - | - | no |
+
+**Cost (cycles) of the accepted repair** on four small benchmarks,
+leaky core vs. repaired:
+`store_heavy`: 26 | `mem_copy`: 36 | `table_lookup`: 13 | `mixed`: 25.
+
+**Weak-check sensitivity, confirmed directly**: under a 1-seed/5-program
+budget, the *unrepaired leaky core itself* reports as clean (no leak
+found) -- a concrete, measured demonstration that an under-sized
+leak-check budget would wrongly accept the original leaky core as
+"fixed." This is not hypothetical: it is the actual tool, run against
+the actual core, producing this result.
+
+**An unplanned finding**: the "zero all penalties" candidate fails the
+*correctness* gate, not the leak check -- `fwd_x0` regresses. Root cause:
+`mem_timing.sv`'s cache-line-install condition (`mcnt == MISS_PENALTY-1`)
+implicitly assumes `MISS_PENALTY >= 1`; setting it to 0 means a miss
+never properly installs its line, which interacts badly with forwarding
+on at least one register. This is a genuine latent assumption in the
+timing model, uncovered only by testing a repair candidate the dictionary
+approach made trivial to try. It is a good illustration of why Part D's
+acceptance criteria check *both* correctness and the leak property --
+this candidate would have looked fine if only the leak check had run
+first (it never got that far, since the regression gate runs before the
+leak check by design).
+
+Total run time for all three candidates plus the weak-budget comparison:
+107 seconds.
