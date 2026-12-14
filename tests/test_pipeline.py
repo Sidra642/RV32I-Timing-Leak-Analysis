@@ -549,7 +549,7 @@ endmodule
 """
 
 
-def build(src_dir, work):
+def build(src_dir, work, defines=None):
     files = []
     for f in sorted(glob.glob(os.path.join(src_dir, '*.sv')) + glob.glob(os.path.join(src_dir, '*.v'))):
         txt = open(f, errors='ignore').read()
@@ -562,7 +562,8 @@ def build(src_dir, work):
     open(os.path.join(work, 'imem_test.sv'), 'w').write(IMEM_SV)
     open(os.path.join(work, 'tb_check.sv'), 'w').write(TB_SV)
     files += ['imem_test.sv', 'tb_check.sv']
-    r = subprocess.run(['iverilog', '-g2012', '-s', 'tb_check', '-o', 'sim.out'] + files,
+    define_flags = [f'-D{k}={v}' for k, v in (defines or {}).items()]
+    r = subprocess.run(['iverilog', '-g2012'] + define_flags + ['-s', 'tb_check', '-o', 'sim.out'] + files,
                        cwd=work, capture_output=True, text=True)
     if r.returncode != 0:
         print(r.stdout + r.stderr)

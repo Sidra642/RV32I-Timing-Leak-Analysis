@@ -137,7 +137,7 @@ def bin_to_hex(path_bin, path_hex, max_words=None):
     return len(words)
 
 
-def build_rtl(src_dir, work):
+def build_rtl(src_dir, work, defines=None):
     if not any('LOADDATA' in open(f, errors='ignore').read()
                for f in glob.glob(os.path.join(src_dir, '*.sv'))):
         sys.exit('Data_Memory has no LOADDATA hook. Add inside its initial block:\n'
@@ -154,7 +154,8 @@ def build_rtl(src_dir, work):
     open(os.path.join(work, 'imem_rv.sv'), 'w').write(IMEM_SV)
     open(os.path.join(work, 'tb_rv.sv'), 'w').write(TB_SV)
     files += ['imem_rv.sv', 'tb_rv.sv']
-    r = subprocess.run(['iverilog', '-g2012', '-s', 'tb_rv', '-o', 'sim.out'] + files,
+    define_flags = [f'-D{k}={v}' for k, v in (defines or {}).items()]
+    r = subprocess.run(['iverilog', '-g2012'] + define_flags + ['-s', 'tb_rv', '-o', 'sim.out'] + files,
                        cwd=work, capture_output=True, text=True)
     if r.returncode != 0:
         print(r.stdout + r.stderr)
