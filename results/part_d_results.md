@@ -1,6 +1,6 @@
 # Part D results
 
-Total run time: 107s
+Total run time: 55s
 
 Leaky core under weak budget (seeds=1, programs=5): looks clean = True
 

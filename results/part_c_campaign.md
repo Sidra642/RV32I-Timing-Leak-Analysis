@@ -1,22 +1,26 @@
 # Part C campaign results
 
-seeds=5, max_programs/seed=100, body length=40 instructions
+seeds=7, max_programs/seed=50, body length=40 instructions
 
-Total pairs run: 500  
-Wall time: 58.9 s  
-**Throughput: 8.49 pairs/second**
+Total pairs run: 350  
+Wall time: 91.5 s  
+**Throughput: 3.82 pairs/second**
 
 ## Per-seed results (primary contract: constant_time)
 
 | seed | tried | truncated | clean | program_leak | hardware_leak | first leak @ | under reveal_operands |
 |---|---|---|---|---|---|---|---|
-| 0 | 100 | 0 | 94 | 3 | 3 | 11 | program_leak |
-| 1 | 100 | 0 | 97 | 1 | 2 | 19 | program_leak |
-| 2 | 100 | 0 | 93 | 5 | 2 | 1 | program_leak |
-| 3 | 100 | 0 | 94 | 2 | 4 | 33 | program_leak |
-| 4 | 100 | 0 | 95 | 2 | 3 | 1 | program_leak |
+| 0 | 50 | 0 | 46 | 2 | 2 | 11 | program_leak |
+| 1 | 50 | 0 | 49 | 0 | 1 | 19 | program_leak |
+| 2 | 50 | 0 | 46 | 2 | 2 | 1 | program_leak |
+| 3 | 50 | 0 | 46 | 2 | 2 | 33 | program_leak |
+| 4 | 50 | 0 | 46 | 2 | 2 | 1 | program_leak |
+| 5 | 50 | 0 | 46 | 1 | 3 | 0 | program_leak |
+| 6 | 50 | 0 | 48 | 2 | 0 | - | - |
 
-**Seeds that found a leak within the budget: 5/5**  
+**Seeds that found a leak within the budget: 6/7**  
+Seeds with no leak found (raise --max-programs to search further): [6]
+
 
 ## Smallest leaking program found, per seed (after shrinking)
 
@@ -263,8 +267,59 @@ L40:
 ```
 Contains a store instruction: **True** (the silent-store skip only ever fires on a store -- a shrunk leak with no store would need separate explanation)
 
+**seed 5** (found at program 0, shrunk with 122 trial runs):
+```
+addi x30, x0, 32
+sltiu x8, x5, -985
+lbu x1, 0(x30)
+sb x20, 75(x30)
+sw x20, 84(x30)
+bne x0, x2, L9
+blt x7, x7, L7
+beq x3, x7, L11
+L7:
+xor x4, x3, x4
+xori x21, x5, 1432
+L9:
+sltiu x3, x3, 1336
+and x21, x6, x0
+L11:
+sra x2, x8, x8
+auipc x21, 688345
+sltiu x21, x2, -151
+andi x2, x4, -605
+ori x20, x5, -1872
+slti x20, x0, 552
+or x7, x3, x0
+lw x20, 36(x30)
+lb x21, 62(x30)
+bne x8, x20, L22
+blt x2, x6, L25
+L22:
+add x5, x7, x4
+srli x7, x3, 17
+ori x6, x1, -205
+L25:
+slti x21, x2, 14
+lui x2, 507281
+sltiu x20, x21, 1594
+slti x21, x3, 123
+xori x8, x20, 1542
+lh x3, 20(x30)
+srli x20, x21, 11
+sltu x1, x21, x8
+andi x1, x20, -931
+slt x3, x3, x6
+addi x6, x2, -1769
+andi x1, x6, -43
+lw x3, -8(x30)
+lui x4, 53478
+and x21, x6, x4
+```
+Contains a store instruction: **True** (the silent-store skip only ever fires on a store -- a shrunk leak with no store would need separate explanation)
+
 
 ## Required checks
 
 - **False leak on a compliant feature (cache)**: 0 seed(s) shrunk to a leak with NO store instruction. None found -- every leak the tool reported traced back to a store, consistent with Part A's argument that the cache (address-only timing) does not violate the contract.
-- **Contract swap**: 5/5 of the constant_time hardware_leaks are reclassified as something other than hardware_leak under reveal_operands (expected: all of them, since revealing the store's operand explains the timing difference the contract itself now permits observing).
+- **Contract swap**: 6/6 of the constant_time hardware_leaks are reclassified as something other than hardware_leak under reveal_operands (expected: all of them, since revealing the store's operand explains the timing difference the contract itself now permits observing).
