@@ -1,3 +1,6 @@
+> **SUPERSEDED (2026-12-18).** Written for the first version of the finder (nop-based shrinker, register-only
+> secrets). Current numbers: `results/part_c_campaign.md` and `REPORT.md`.
+
 # Part C results
 
 ## Pipeline

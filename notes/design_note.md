@@ -147,3 +147,10 @@ nothing about data values.
 - No interrupts, exceptions, or misaligned-access traps are implemented,
   which is why `ma_data` fails the correctness gate (documented above
   rather than silently skipped).
+
+## Addendum (Part C findings that change the reasoning above)
+
+- **The branch flush is a second, unplanned leak.** I argued only about the cache and the silent-store skip. A conditional branch whose taken and not-taken paths reach the same address has the same PC trace in both outcomes, but a taken branch flushes IF/ID and ID/EX (+2 cycles). Timing therefore depends on a secret-dependent comparison while the contract trace is identical. It is rare in random programs (it needs the branch target to equal the fall-through), which is why it appeared in 1 of 5 seeds at 100 programs/seed. For ordinary branches the PC trace already reveals the direction, so the contract allows that.
+- **The silent store leaks through memory contents, not only operands.** `silent_store` compares the stored value with what memory already holds, so the timing also depends on the old memory value. A contract that reveals store operands does not cover that, which is why 4 of 5 first store leaks stay hardware leaks under `reveal_operands`.
+- **Latencies re-measured** with the probes in `tools/repair.py` (`PROBES`): cache miss +8 over a hit, real store +3, silent store +0, taken branch +2 over not-taken.
+- The retirement trace reports opB = 0 for loads (a load has no rs2).

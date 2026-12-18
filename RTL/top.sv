@@ -404,7 +404,8 @@ MEM_WB_reg MEM_WB_reg_inst (
     	.pc_ID(PC_ID),
     	.is_mem_EX(MemRead_EX | MemWrite_EX),
     	.addr_EX(ex_result_EX),
-    	.opA_EX(forwardA_mux_out), .opB_EX(forwardB_mux_out),
+    	.opA_EX(forwardA_mux_out),
+    	.opB_EX(MemRead_EX ? 32'b0 : forwardB_mux_out),   // a load has no rs2 operand
     	.valid_WB(), .is_mem_WB(), .pc_WB(), .addr_WB(), .opA_WB(), .opB_WB(),
     	.freeze(mem_stall), .retire_WB()
     	

@@ -10,7 +10,7 @@ instruction prints '-' in the addr field, so parsing is uniform)
 and defines the "contract" as a function: trace -> a hashable projection.
 Two runs are "same contract trace" iff their projections compare equal.
 
-Two contracts are provided, matching the task:
+Three contracts are provided (the first two are the ones the task asks for):
   - constant_time:     may reveal instruction addresses (pc) and data
                        addresses (addr), nothing else.
   - reveal_operands:   constant_time, PLUS the two operands of every
@@ -92,10 +92,35 @@ def contract_reveal_operands(trace):
     return tuple(out)
 
 
+def contract_reveal_all_operands(trace):
+    """Most permissive: every instruction's operands are public as well. Only a
+    difference in how long the SAME values take can still be a hardware leak."""
+    return tuple((e['pc'], e['addr'], e['opA'], e['opB']) for e in trace)
+
+
 CONTRACTS = {
     'constant_time': contract_constant_time,
     'reveal_operands': contract_reveal_operands,
+    'reveal_all_operands': contract_reveal_all_operands,
 }
+
+
+def timing(trace):
+    """Retirement cycle of every instruction, relative to the first one. Comparing
+    the whole sequence (not only the total) also catches differences that cancel."""
+    return tuple(e['cycle'] - trace[0]['cycle'] for e in trace)
+
+
+def first_divergence(trace_a, trace_b):
+    """(pc, previous pc, did the previous instruction see different operands in the
+    two runs) for the first instruction whose retirement time differs."""
+    ta, tb = trim_halt_loop(trace_a), trim_halt_loop(trace_b)
+    for i, (x, y) in enumerate(zip(timing(ta), timing(tb))):
+        if x != y:
+            prev = int(ta[i - 1]['pc'], 16) if i else None
+            prev_differs = bool(i) and (ta[i - 1]['opA'], ta[i - 1]['opB']) != (tb[i - 1]['opA'], tb[i - 1]['opB'])
+            return int(ta[i]['pc'], 16), prev, prev_differs
+    return None
 
 
 def classify(trace_a, trace_b, contract_name):
@@ -111,10 +136,9 @@ def classify(trace_a, trace_b, contract_name):
     tb = trim_halt_loop(trace_b)
     proj = CONTRACTS[contract_name]
     pa, pb = proj(ta), proj(tb)
-    ca, cb = total_cycles(ta), total_cycles(tb)
     if pa != pb:
         return 'program_leak'
-    if ca != cb:
+    if timing(ta) != timing(tb):
         return 'hardware_leak'
     return 'clean'
 

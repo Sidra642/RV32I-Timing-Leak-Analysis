@@ -1,265 +1,94 @@
 # Leak, Find, Fix: Timing Side Channels in a 5-Stage RV32I Core
-**Sidra** -- Research Task Report
-
-Repository: https://github.com/Sidra642/RV32I-Timing-Leak-Analysis
-AI-assistant use is disclosed in full in `notes/notebook.md`.
-
----
+**Sidra Naveed** -- research task report. Repository: https://github.com/Sidra642/RV32I-Timing-Leak-Analysis
+Every number below is rebuilt by one `make` target (see `README.md`). AI-assistant use is disclosed in `notes/notebook.md`.
 
 ## Part A: Build
+My 5-stage RV32I core (forwarding, load-use stall, branches resolved in EX; 80/80 against a Python reference model) gained:
+1. **`rdcycle`**: free-running `cycle_cnt`, one decode bit, muxed into the EX result.
+2. **Blocking direct-mapped data cache**: 16 lines x 16 B, miss penalty 8. Tags only (`mem_timing.sv`), so correctness never depends on it. A `mem_stall` freezes PC, IF/ID and holds ID/EX, EX/MEM, MEM/WB.
+3. **Silent-store skip**: a store that writes the value memory already holds avoids the 3-cycle write penalty.
+4. **Retirement trace** (`trace_pipe.sv`, `tb_trace.sv`): `RET <cycle> <pc> <addr|-> <opA> <opB>` per retired instruction.
 
-Starting from my own working 5-stage RV32I pipeline (forwarding,
-load-use stall, branch/jump resolution in EX -- all verified by an
-80-test regression against an independent Python reference model),
-I added:
-
-1. **`rdcycle`** -- a free-running `cycle_cnt` register, a one-bit
-   `is_csr` decode added to the control unit, carried through ID/EX,
-   muxed into the EX-stage write-back result. Verified: a 10-instruction
-   bracket between two `rdcycle` reads measures exactly 10.
-2. **A direct-mapped data cache** (16 lines x 16 B = 256 B, 8-cycle miss
-   penalty), implemented as a **tags-only** timing model (`mem_timing.sv`)
-   sitting alongside the real `Data_Memory` -- correctness never depends
-   on the cache, only timing does. A `mem_stall` signal freezes the whole
-   pipeline (PC, IF/ID, and a new `hold` input on ID/EX, EX/MEM, MEM/WB)
-   on a miss.
-3. **A silent-store skip** (the third required feature): a store that
-   writes a value already equal to what's in memory finishes 3 cycles
-   earlier. This is the one feature that **violates** the constant-time
-   contract: its timing depends on the *data value* being stored, not on
-   any address, which the contract does not permit revealing. The cache
-   is compliant, since its timing depends only on the address sequence,
-   which the contract already allows.
-
-**Retirement trace** (`trace_pipe.sv` + `tb_trace.sv`): one line per
-retired instruction, `RET <cycle> <pc> <addr|-> <opA> <opB>`. A
-dedicated `valid`/`retire_WB` signal distinguishes a real instruction
-from a flushed or stalled bubble (register-identical to a real NOP) and
-from a paused-but-not-yet-retired instruction during a memory freeze.
-
-Every feature is gated by a compile-time `` `define CFG_* `` macro
-(`CFG_CACHE_EN`, `CFG_MISS_PENALTY`, `CFG_WRITE_PENALTY`,
-`CFG_SILENT_SKIP`), which turned out to matter directly for Part D.
-
-**Measured latency table:**
-
-| Case | Extra cycles |
+| Case | Extra cycles (measured by probe programs) |
 |---|---|
-| Load hit | 0 |
-| Load miss | +8 |
-| Store hit, value changes | +3 |
-| Store hit, silent | +0 |
-| Store miss, value changes | +8, +3 |
-| Store miss, silent | +8 |
+| Load hit / miss | 0 / +8 |
+| Store, value changes / silent | +3 / +0 |
+| Store miss | +8 on top |
+| Branch not taken / taken | 0 / +2 (flush) |
 
-**Correctness gate:** 80/80 functional regression; riscv-tests `rv32ui`:
-40 pass, 2 expected failures (`ma_data`: no misaligned-access trap;
-`fence_i`: instruction and data memory are physically separate). `rv32um`
-not run -- the silent-store skip is the third feature instead of RV32M.
+**Contract reasoning.** The cache is compliant: hit or miss depends only on the address sequence, which the contract already reveals. The silent-store skip violates the contract: the latency depends on a data value (and on the old memory value). Part C then showed my argument was incomplete: a **branch whose two outcomes reach the same address** has an identical PC trace but a different timing (a taken branch flushes), so it is a second leak that Part A missed.
 
----
+**Gate:** regression 80/80; rv32ui 41 pass, 2 expected failures (`ma_data`: no misaligned trap; `fence_i`: separate instruction and data memories). RV32M and `rv32um` not implemented (cut: the silent store is the third feature).
 
-## Part B: Attack
+## Part B: Attack (both written in RV32I assembly, `make attacks`)
+- **Attack 1, cache prime+probe:** victim loads `table + 16*secret`; attacker primes 16 aliasing lines, calls the victim, times 16 reloads. The evicted line takes 10 cycles against 2. **16/16 secrets recovered.**
+- **Attack 2, silent store (the important one):** the victim always stores its secret to one fixed address; no branch or address depends on it. The attacker writes guess g to that address, calls the victim, times the store: 8 cycles if g equals the secret (silent), 11 otherwise. **16/16 recovered**, the secret is never loaded.
+Plots: `results/attack_cache.png`, `results/attack_silentstore.png` (cycles against secret).
+**On real hardware** a 3-cycle gap is easy here because simulation is deterministic. An FPGA or bigger core adds interrupts, DRAM refresh, bus contention and out-of-order noise, needing repeated trials and statistics. A set-associative cache with a real replacement policy complicates prime+probe, and a store buffer that merges or compares stores would blur or move the silent-store signal.
 
-Both attacks were written in RV32I assembly, assembled with my own
-assembler, and run in simulation.
+## Part C: Find (`make campaign`)
+A black-box finder: it reads only the retirement trace and the program text.
+- **Generator:** random RV32I bodies (forward branches only, so every program terminates; memory always via a public base register). Secrets are **two registers plus 8 words of data memory**, written by the testbench so no instruction ever reads them; values include corner cases and full-range words.
+- **Pairs and classifier:** same body, different secrets; contract trace equal and retirement times of **every instruction** equal means clean; contract trace equal but timing different is a hardware leak; contract trace different is a program leak (counted only).
+- **Contracts as a parameter:** `constant_time` = (pc, addr); `reveal_operands` adds the operands of memory instructions; `reveal_all_operands` is a degenerate check.
+- **Shrinker:** deletes lines (labels kept consistent), then simplifies operands and secrets. 40-line leaks shrink to 1-4 lines.
+- **Leak classes** (store / load / branch) are read from the trace: a branch is blamed only if its operands differ between the two runs.
 
-**Attack 1 (cache prime+probe).** Victim indexes a 16-entry table by its
-secret (`table_base + secret*16`). Attacker primes 16 aliasing cache
-lines, calls the victim, then probes all 16 timed with `rdcycle` -- the
-one evicted line (a miss, +8 cycles) reveals the secret.
-**16/16 secrets recovered.**
+Campaign (5 seeds x 100 programs of 40 instructions, constant-time contract):
 
-**Attack 2 (silent-store contract violation -- the important one).**
-Victim is constant-time: always stores to the same fixed address, with
-no secret-dependent branch or address, only the *value* varies. Attacker
-pre-writes each of 16 guesses to that address, calls the victim, and
-times the resulting store; the fastest (silent) guess is the secret.
-**16/16 secrets recovered**, with no knowledge of the secret's value and
-no secret-dependent control flow in the victim at all.
-
-A real bug was found and fixed during this work: the first version of
-the Attack 2 script let control flow fall through into the victim
-routine on its last loop iteration (a missing jump-over), producing an
-infinite loop and a nonsense 1442-cycle "measurement." A direct, concrete
-illustration of why a program bug must never be mistaken for a hardware
-timing signal -- exactly the distinction Part C's classifier has to make
-automatically.
-
-**Harder on real hardware:** this simulation is noise-free and
-bit-exact, so a 3-cycle difference is trivial to measure once. On an
-FPGA or a larger core, interrupts, DRAM refresh, bus contention, and
-out-of-order execution would all add noise requiring many repeated
-trials and statistics; a set-associative cache with a non-trivial
-replacement policy would make prime+probe considerably harder than the
-direct-mapped case here.
-
----
-
-## Part C: Find
-
-A black-box, two-run leak finder, entirely in Python, built from six
-independently self-tested pieces:
-
-- **Generator** (`gen_secret_program.py`): one shared random instruction
-  body per seed, two secret registers added to the register pool, two
-  different secret-value prologues producing a matched pair. Addressing
-  always uses a fixed public base register, so a secret can influence
-  what gets *stored*, never *where*.
-- **Two-run runner** (`run_pair.py`): builds the RTL once with the real
-  retirement-trace testbench, runs a program, returns its parsed trace;
-  checks for a truncated run so a simulation artifact is never mistaken
-  for a measurement.
-- **Contracts** (`contracts.py`): the contract is a plain function over
-  the parsed trace. `constant_time` keeps `(pc, addr)`; `reveal_operands`
-  additionally keeps the two operands of every memory instruction.
-  `classify()` implements the three-way rule exactly as specified.
-- **Validation** (`validate_classifier.py`): checked against three
-  ground-truth pairs before trusting it on random search -- all passed.
-- **Shrinker** (`shrink.py`): nop-based delta-debugging (never deletes a
-  line), with a chunk-removal phase before a single-line cleanup sweep.
-- **Campaign driver** (`find_leaks.py`): one command (`make campaign`)
-  runs the full search across seeds, classifying every program under
-  both contracts from a single simulation per pair.
-
-**Campaign results (5 seeds, 100 programs/seed, 40-instruction bodies):**
-
-| seed | tried | clean | program_leak | hardware_leak | first leak @ program |
+| seed | clean | program leak | hardware leak | programs until first **store** leak | first **branch** leak |
 |---|---|---|---|---|---|
-| 0 | 100 | 94 | 3 | 3 | 11 |
-| 1 | 100 | 97 | 1 | 2 | 19 |
-| 2 | 100 | 93 | 5 | 2 | 1 |
-| 3 | 100 | 94 | 2 | 4 | 33 |
-| 4 | 100 | 95 | 2 | 3 | 1 |
+| 0 | 74 | 12 | 14 | 9 | not found |
+| 1 | 73 | 12 | 15 | 2 | not found |
+| 2 | 81 | 7 | 12 | 1 | not found |
+| 3 | 75 | 10 | 15 | 18 | not found |
+| 4 | 71 | 12 | 17 | 6 | 92 |
 
-- **5/5 seeds found the planted leak** within the budget.
-- **0/5 false leaks reported on the cache** -- confirms Part A's
-  contract-compliance argument for the cache under random search, not
-  only hand-built cases.
-- **5/5 reclassified under reveal_operands** -- the concrete "explain
-  what changes between contracts" result.
-- **Search throughput: ~14.4 pairs/second** (500 pairs, 34.7 s).
+- **Planted leak (silent store):** found in 5/5 seeds, median 6 programs.
+- **Compliant feature (cache):** no load-class leak was ever reported in any run, and every shrunk leak is a store or a branch. The unplanned **branch leak** is real (see Part A) and rarer: 1 seed in 5 at this budget; it needs a branch whose target equals its fall-through.
+- **Throughput:** 22.6 pairs/s (500 pairs, 22 s of search, one process, Icarus).
+- **Contracts:** under `reveal_operands`, 73 constant-time hardware leaks fall to 35, because a store whose *data* is secret now has a public operand and the pair becomes a program leak. 4 of 5 first store leaks remain hardware leaks: the secret there is the **old memory content**, which the silent-store comparison reads and no operand reveals. Clean pairs also drop (74 to 55 in seed 0) since any pair whose revealed operands differ is no longer comparable.
+- **Smallest leaks:** `sh x0, 68(x30)` where the secret word at that address is 0 in one run and 1 in the other: the store is silent only if the old half-word is 0. And `lh x6,86(x30); bltu x21,x6,L; L:`: the branch is taken in one run and not in the other, both reach `L`, but the flush costs 2 cycles.
+- **Unseen cores** (live-session rehearsal, `SRC=`): A (silent compare on the low byte only) 5/5 seeds, store leak found and repaired; B (value-dependent cache hit) found; C (silent store removed) reports no store leak, only the rare branch one.
 
-**Smallest known leaking program.** Shrinking made **zero** reduction on
-any of the 5 auto-found campaign leaks, despite being verified correct
-on a hand-built case (12 padded lines -> 2 real lines, 9 calls). Root
-cause: `nop` removes a *write*, not an instruction's existence; in these
-branch-heavy, register-starved random programs, an instruction that
-looks irrelevant is often *masking* an earlier secret-tainted write to
-the same register, and removing it can flip a later branch's outcome
-between the two secret variants -- correctly reclassified as a program
-leak, so the reduction is (correctly) rejected. The smallest **verified**
-instance of the leak is therefore the hand-built pair used in
-validation: `addi x20,x0,V; sw x20,64(x0)` for V=4 (silent, memory
-already holds 4) vs. V=5 (real write) -- a 3-cycle gap, hardware_leak
-under constant_time, reclassified under reveal_operands.
+## Part D: Fix (`make repair`, about 10 minutes on 2 cores)
+`tools/repair.py` takes the RTL and `leak_report.json` and writes patched RTL (`results/repairs/*/RTL`, with `patch.diff`). It tries **382 automatic candidates**: configuration-flag flips, tying a port connection to 0/1, replacing an `assign` by a constant, and a constant-latency-branch template. The trace instrumentation is never mutated. A candidate is accepted for a leak class only if: (1) it compiles and the 80-test regression passes; (2) rv32ui passes as before; (3) the **contract trace of fixed programs is unchanged**: a repair may change timing, nothing else; (4) the Part C finder, 5 seeds x 100 programs, finds no leak of that class and no new class. The budget equals the one in which Part C found the planted leak in 5/5 seeds; replaying the shrunk witnesses is a cheap extra filter.
 
----
+| Where candidates stopped | Count |
+|---|---|
+| did not compile | 128 |
+| changed the contract trace | 184 |
+| failed regression | 24 |
+| passed regression and rv32ui | 46 |
 
-## Part D: Fix
+Check (3) was added after the first run accepted `tie MemRead_in=1`: it turns every instruction into a load, so ALU results appear as data addresses and every pair becomes a program leak. That blinds the contract; it does not repair the hardware.
 
-**Approach.** Every Part A timing feature is already gated by a
-compile-time macro. A repair is therefore just a different macro
-combination at `iverilog -D...` time -- no new RTL, no new verification
-surface. `tools/repair.py` runs a dictionary of three candidates through
-the acceptance pipeline, reusing every Parts A-C tool unchanged.
+**Multiplicity and cost** (cycles on 5 small programs; leaky total 243):
 
-**Acceptance criteria** (per the task): the 80-test regression and the
-rv32ui gate must pass, and a leak search with a **fixed, justified
-budget** must find zero `hardware_leak` results under `constant_time`.
-**Budget: 5 seeds x 100 programs** -- the same budget Part C already
-showed reliably finds the planted leak (worst case: found at program 33
-of 100 in one seed), so requiring the same budget to find *nothing* is a
-meaningful bar, not a token check. Runs in under 90 seconds per
-candidate thanks to early-exit (stop searching the instant one leak is
-confirmed -- Part D only needs accept/reject, not a full count).
+| Leak | Accepted | Behaviourally distinct | Examples (total cycles) |
+|---|---|---|---|
+| store | 13 | 4 | stall off 94 (**no cache, no store latency**); write penalty 0: 222 (**no store latency**); **`CFG_SILENT_SKIP=0`: 261 (+7.4%)**; `need_write=1`: 312 |
+| branch | 1 | 1 | **every branch flushes: 247 (+1.6%)** |
 
-**Real results (one command: `make repair`, 107 seconds total):**
+Raw cycles mislead: the cheaper "repairs" win by deleting the cache miss penalty or the write latency, i.e. by giving up a feature (this is the "turn the cache off" case). Latency probes in the results table show which repairs keep the miss penalty (8) and real-store latency (3). **Recommendation:** `CFG_SILENT_SKIP=0` for the store leak (a single constant, the leak-free version of the same core) and `branch_constant_latency` for the branch leak. Composite: 265 cycles (+9.1%); regression 80/80, rv32ui unchanged, and **0 hardware leaks in 1500 fresh pairs (seeds 2000-2004 x 300) against 175 on the leaky core.**
 
-| Candidate | Regression | riscv-tests | Leak check | Accepted |
-|---|---|---|---|---|
-| Disable silent-store skip (`CFG_SILENT_SKIP=0`) | pass | pass | **no leak (79s)** | **yes** |
-| Disable cache (`CFG_CACHE_EN=0`) | pass | pass | leak found, seed 0 program 11 (2s) | no -- correct control result |
-| Zero all memory-timing penalties | **fails** (`fwd_x0` regression) | -- | -- | no |
+**Weak checks.** The leak-check budget was varied on the same recorded data (store class; "wrong" = accepted but rejected by the full check):
 
-**Cost of the accepted repair** (cycles, leaky vs. repaired, on four
-small benchmarks): `store_heavy` 26, `mem_copy` 36, `table_lookup` 13,
-`mixed` 25 -- the repaired numbers *are* these costs; the load-only
-`table_lookup` benchmark confirms the repair has zero effect on
-load timing, exactly as the targeted single-feature design intended.
+| Budget | Accepted | Wrong |
+|---|---|---|
+| 1 seed x 5 programs | 46 | 33 (including the unmodified leaky core) |
+| 1 x 10 and larger | 13 | 0 |
 
-**Multiplicity -- corrected from the original prediction.** The outline
-predicted two cheap, equivalent accepted repairs ("disable the skip" and
-"force the write penalty unconditionally"). Measurement showed only
-**one** distinct accepted repair: the two mechanisms are the same
-underlying fix reachable through the one existing flag
-(`CFG_SILENT_SKIP`), since "forcing the write penalty unconditionally"
-and "disabling the skip" both reduce to the identical `need_write =
-is_store` condition in `mem_timing.sv` -- there was never a second, truly
-distinct code path to test without adding new RTL. I am reporting this
-correction rather than the original prediction, since the measured
-result is what matters.
-
-**An unplanned, informative finding.** The "zero all penalties" repair
-fails *correctness*, not the leak check: `fwd_x0` regresses. Root cause:
-`mem_timing.sv`'s cache-line-install condition (`mcnt == MISS_PENALTY-1`)
-implicitly assumes `MISS_PENALTY >= 1`; at 0, a miss never properly
-installs its line, which interacts badly with forwarding on at least one
-register. This candidate never even reached the leak check, since the
-acceptance pipeline checks correctness first by design -- a concrete
-illustration of why Part D's acceptance criteria check both properties,
-not just the one you're hunting for.
-
-**Weak-check sensitivity -- directly measured, not hypothetical.** Under
-a 1-seed/5-program budget, **the unrepaired leaky core itself reports as
-clean** (no leak found). This is the real tool, run against the real
-core, producing exactly the risk this task is built around: a
-too-small leak-check budget would wrongly accept the original, still-
-leaking core as "fixed."
-
-SymbiYosys (optional) was not attempted.
-
----
+The store leak first appears at program 9 in seed 0, so any budget below about 10 programs accepts the leaky core; this matches Part C's first-leak numbers (1 to 18). The **branch** leak is far rarer (first at program 92, one seed): even 5 x 20 accepts 29 wrong repairs, and only replaying its shrunk witness rejects them. An independent illustration: a 5 x 100 held-out check once said "0 leaks" for a composite that still had a branch leak; the 1500-pair run caught it. Lesson: a check's budget has to be set from the discovery rate of the *rarest* leak, and a minimal witness is a cheap, strong extra check.
 
 ## What did not work
+- First shrinker (nop-based) never reduced real leaks; replaced by line deletion plus operand/secret simplification.
+- Register-only secrets hid the memory-content leak and the contract difference it causes.
+- Early Part D versions: flags never reached `iverilog`; later a hack patch that blinded the contract; a short-scan bug that rejected correct repairs; a wrong composite written to disk. Each was caught by cross-checking, not by one result (details in the notebook).
+- Icarus 11 froze on branches (built 12). `ALU_Control` sat in the wrong stage (fixed).
 
-- **Icarus Verilog 11.0 froze on any program containing a branch** --
-  resolved by building Icarus 12 from source.
-- **`ALU_Control` was instantiated in the ID stage but fed EX-stage
-  signals** -- the ALU was silently controlled by the instruction one
-  stage behind it; found through systematic tracing, fixed by moving the
-  instance to EX.
-- **Attack 2's first version** had a missing jump-over, causing an
-  infinite loop and a fabricated 1442-cycle reading for one secret value.
-- **The shrinker cannot reduce real random leaking programs** (branch-
-  masking via register reuse, explained above) -- understood, not fixed.
-- **The Part D repair tool's first implementation silently did nothing**:
-  a compile-time `-D` defines list was computed in three different build
-  functions (`run_pair.py`, `test_pipeline.py`, `run_riscv_tests.py`) but
-  never actually spliced into the `iverilog` command in any of them --
-  so three "different repairs" produced byte-identical, still-leaking
-  results. Caught by comparing results across candidates rather than
-  trusting any single one, and by a direct hand-verification
-  (`iverilog -DCFG_SILENT_SKIP=0` from the command line, bypassing all
-  the Python scaffolding) before trusting the fix. Fixed in all three
-  locations with an exact, verified string replacement.
-- **An early version of the repair search hung for several hours** on a
-  run that should have taken minutes -- traced to the leak-check loop
-  scanning the full program budget even after already finding a leak;
-  fixed by adding early-exit (stop as soon as one `hardware_leak` is
-  confirmed, since Part D only needs accept/reject).
+## Limits and cuts
+No RV32M, no SymbiYosys proof, no FPGA run, Icarus instead of Verilator. Repairs come from blind text mutation plus one template, not synthesis; the contract-trace check uses 11 fixed programs. The finder's secrets are x20/x21 and 8 memory words; leaks that need a secret elsewhere will not be found. Contract traces use only PC and data address.
 
-## What I would do with another month
-
-1. Fix `mem_timing.sv`'s implicit `MISS_PENALTY >= 1` assumption so the
-   "zero all penalties" repair can be properly tested rather than
-   rejected for an unrelated correctness bug.
-2. Design a genuinely distinct second repair template (not just a
-   rewording of the same flag) to get real multiplicity data.
-3. Build dependency-aware (def-use) program slicing so the shrinker can
-   reduce real campaign-found leaks, not just hand-built ones.
-4. Add RV32M (at least `mul`) as a second variable-latency feature and
-   run the `rv32um` gate.
-5. Run Attack 2 on an FPGA to characterize real measurement noise.
-6. Attempt the optional SymbiYosys latency-equivalence proof for the
-   accepted repair.
+## With another month
+RV32M with an early-exit multiplier as a second planted leak; a SymbiYosys proof that the repaired store latency is operand-independent; Verilator for 10x throughput; a smarter repair search (leak-cone guided); noise models for the attacks.

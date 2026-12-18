@@ -1,0 +1,284 @@
+{
+ "contract": "constant_time",
+ "n": 40,
+ "leaks": [
+  {
+   "seed": 0,
+   "kind_found": "store",
+   "kind": "store",
+   "programs": 9,
+   "case": {
+    "body": [
+     "addi x30, x0, 32",
+     "sh x0, 68(x30)"
+    ],
+    "regs": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "mem": [
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    ]
+   },
+   "instruction": "sh x0, 68(x30)",
+   "original_lines": 42
+  },
+  {
+   "seed": 1,
+   "kind_found": "store",
+   "kind": "store",
+   "programs": 2,
+   "case": {
+    "body": [
+     "xor x8, x0, x21",
+     "sw x8, 60(x30)"
+    ],
+    "regs": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      3
+     ]
+    ],
+    "mem": [
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    ]
+   },
+   "instruction": "sw x8, 60(x30)",
+   "original_lines": 42
+  },
+  {
+   "seed": 2,
+   "kind_found": "store",
+   "kind": "store",
+   "programs": 1,
+   "case": {
+    "body": [
+     "addi x30, x0, 32",
+     "sh x0, 86(x30)"
+    ],
+    "regs": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "mem": [
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      2703787604,
+      0,
+      0
+     ]
+    ]
+   },
+   "instruction": "sh x0, 86(x30)",
+   "original_lines": 45
+  },
+  {
+   "seed": 3,
+   "kind_found": "store",
+   "kind": "store",
+   "programs": 18,
+   "case": {
+    "body": [
+     "addi x30, x0, 32",
+     "sw x0, 80(x30)"
+    ],
+    "regs": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "mem": [
+     [
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    ]
+   },
+   "instruction": "sw x0, 80(x30)",
+   "original_lines": 42
+  },
+  {
+   "seed": 4,
+   "kind_found": "store",
+   "kind": "store",
+   "programs": 6,
+   "case": {
+    "body": [
+     "addi x30, x0, 32",
+     "sh x0, 82(x30)"
+    ],
+    "regs": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "mem": [
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      3672895499,
+      0,
+      0,
+      0
+     ]
+    ]
+   },
+   "instruction": "sh x0, 82(x30)",
+   "original_lines": 41
+  },
+  {
+   "seed": 4,
+   "kind_found": "branch",
+   "kind": "branch",
+   "programs": 92,
+   "case": {
+    "body": [
+     "addi x30, x0, 32",
+     "lh x6, 86(x30)",
+     "bltu x21, x6, L40",
+     "L40:"
+    ],
+    "regs": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "mem": [
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      4294967295,
+      0,
+      0
+     ]
+    ]
+   },
+   "instruction": "jal x0, halt",
+   "original_lines": 44
+  }
+ ]
+}

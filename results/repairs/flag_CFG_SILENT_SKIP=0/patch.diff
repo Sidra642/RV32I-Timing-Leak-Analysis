@@ -1,0 +1,11 @@
+--- a/mem_timing.sv
++++ b/mem_timing.sv
+@@ -9,7 +9,7 @@
+  `define CFG_WRITE_PENALTY 3
+ `endif
+ `ifndef CFG_SILENT_SKIP
+- `define CFG_SILENT_SKIP 1
++ `define CFG_SILENT_SKIP 0
+ `endif
+ 
+ module mem_timing #(

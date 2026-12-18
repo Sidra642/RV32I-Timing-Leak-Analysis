@@ -1,0 +1,11 @@
+--- a/Data_memory.sv
++++ b/Data_memory.sv
+@@ -61,7 +61,7 @@
+         endcase
+     end
+     // Does not depend on MemWrite, so there is no feedback through the write gate.
+-    assign silent_store = (store_word == word_r);
++    assign silent_store = 1'b1;
+ 
+     // --- WRITE path ---
+     always_ff @(posedge clk) begin

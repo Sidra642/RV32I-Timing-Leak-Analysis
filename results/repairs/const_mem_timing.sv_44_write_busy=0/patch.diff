@@ -1,0 +1,11 @@
+--- a/mem_timing.sv
++++ b/mem_timing.sv
+@@ -41,7 +41,7 @@
+     wire need_write = is_store && !(SILENT_STORE_SKIP && silent);
+ 
+     wire miss_busy  = req && !hit;
+-    wire write_busy = req && hit && need_write && (wcnt < WRITE_PENALTY);
++    wire write_busy = 1'b0;
+     assign stall    = miss_busy || write_busy;
+ 
+     always_ff @(posedge clk or posedge reset) begin

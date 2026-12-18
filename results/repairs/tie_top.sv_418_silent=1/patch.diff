@@ -1,0 +1,11 @@
+--- a/top.sv
++++ b/top.sv
+@@ -415,7 +415,7 @@
+     .clk(clk), .reset(reset),
+     .req(MemRead_MEM | MemWrite_MEM),
+     .is_store(MemWrite_MEM),
+-    .silent(silent_MEM),
++    .silent(1'b1),
+     .addr(ALU_result_MEM),
+     .stall(mem_stall)
+ );

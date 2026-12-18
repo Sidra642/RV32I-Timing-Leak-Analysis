@@ -1,113 +1,124 @@
 #!/usr/bin/env python3
 """
-Part C, step 5 -- shrinker.
+Part C -- shrinker (delta debugging).
+
+Lines are DELETED from the one shared body (both runs stay identical, and labels
+are kept so branches still assemble). Every trial is re-simulated and kept only if
+it is still a hardware leak under the same contract. After deletion, operands and
+secrets are simplified the same way. Repeats until nothing changes.
 """
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import run_pair as rp
-import contracts as ct
-
-HALT = '\nhalt: jal x0, halt\n'
-
-
-def split_asm(asm_text, n_prologue):
-    lines = asm_text.strip('\n').split('\n')
-    prologue = lines[:n_prologue]
-    rest = lines[n_prologue:]
-    body = [l for l in rest if l.strip() != 'halt:' and 'jal x0, halt' not in l]
-    return prologue, body
+import run_pair as rp              # noqa: E402
+import contracts as ct             # noqa: E402
+import gen_secret_program as gsp   # noqa: E402
 
 
-def _removable(line):
-    s = line.strip()
-    return s != 'nop' and s != '' and not s.endswith(':')
+def run_case(work, case, timeout=10):
+    return rp.run_two(work, gsp.asm(case, 0), gsp.asm(case, 1), timeout=timeout,
+                      mem_a=case['mem'][0], mem_b=case['mem'][1])
 
 
-def shrink_pair(prologue, body_a, body_b, contract_name, work, max_passes=20):
-    assert len(body_a) == len(body_b), 'bodies must be line-aligned to shrink in lockstep'
+def leaks(work, case, contract):
+    ta, tb, truncated = run_case(work, case)
+    return not truncated and ct.classify(ta, tb, contract) == 'hardware_leak'
 
-    def asm(body):
-        return '\n'.join(prologue + body) + HALT
 
-    def still_leaks(ba, bb):
-        ta, tb, truncated = rp.run_two(work, asm(ba), asm(bb))
-        if truncated:
-            return False
-        return ct.classify(ta, tb, contract_name) == 'hardware_leak'
+def used_labels(lines):
+    return {t for l in lines if not l.endswith(':') for t in re.findall(r'\bL\d+\b', l)}
 
-    n = len(body_a)
+
+def drop_dead_labels(lines):
+    used = used_labels(lines)
+    return [l for l in lines if not l.endswith(':') or l[:-1] in used]
+
+
+def simpler(line):
+    """Candidate simplifications of one instruction (registers -> x0, immediate -> 0)."""
+    if line.endswith(':'):
+        return
+    mn, rest = line.split(None, 1)
+    ops = [o.strip() for o in rest.split(',')]
+    first_src = 0 if mn in tp_stores else 1
+    for i in range(first_src, len(ops)):
+        if re.fullmatch(r'x[1-9]\d*', ops[i]):
+            yield f'{mn} ' + ', '.join(ops[:i] + ['x0'] + ops[i + 1:])
+        elif re.fullmatch(r'-?[1-9]\d*', ops[i]):
+            yield f'{mn} ' + ', '.join(ops[:i] + ['0'] + ops[i + 1:])
+
+
+tp_stores = ('sb', 'sh', 'sw')
+
+
+def shrink(case, contract, work):
+    """Returns (smallest case found, number of trials)."""
     calls = 0
 
-    chunk = max(1, n // 2)
-    while chunk >= 1:
+    def attempt(**change):
+        nonlocal calls, case
+        trial = dict(case, **change)
+        calls += 1
+        if leaks(work, trial, contract):
+            case = trial
+            return True
+        return False
+
+    changed = True
+    while changed:
+        changed = False
+        # 1. delete chunks of instructions, halving the chunk size
+        chunk = max(1, len(case['body']) // 2)
+        while chunk >= 1:
+            i = 0
+            while i < len(case['body']):
+                body = case['body']
+                trial = drop_dead_labels(
+                    [l for j, l in enumerate(body) if not (i <= j < i + chunk) or l.endswith(':')])
+                if trial != body and attempt(body=trial):
+                    changed = True
+                else:
+                    i += chunk
+            chunk //= 2
+        # 2. simplify operands
         i = 0
-        while i < n:
-            lo, hi = i, min(i + chunk, n)
-            trial_a, trial_b = body_a.copy(), body_b.copy()
-            any_removed = False
-            for j in range(lo, hi):
-                if _removable(body_a[j]):
-                    trial_a[j] = 'nop'
-                    trial_b[j] = 'nop'
-                    any_removed = True
-            if any_removed:
-                calls += 1
-                if still_leaks(trial_a, trial_b):
-                    body_a, body_b = trial_a, trial_b
-            i += chunk
-        chunk //= 2
-
-    changed, passes = True, 0
-    while changed and passes < max_passes:
-        changed, passes = False, passes + 1
-        for i in range(n):
-            if not _removable(body_a[i]):
-                continue
-            trial_a, trial_b = body_a.copy(), body_b.copy()
-            trial_a[i] = 'nop'
-            trial_b[i] = 'nop'
-            calls += 1
-            if still_leaks(trial_a, trial_b):
-                body_a, body_b = trial_a, trial_b
-                changed = True
-
-    return body_a, body_b, calls
+        while i < len(case['body']):
+            for new in simpler(case['body'][i]):
+                body = list(case['body'])
+                body[i] = new
+                if attempt(body=body):
+                    changed = True
+                    break
+            i += 1
+        # 3. simplify secrets: zero them, or make them equal in both runs
+        for key in ('regs', 'mem'):
+            for k in range(len(case[key][0])):
+                a, b = case[key][0][k], case[key][1][k]
+                for new in ((0, 0), (a, a), (0, b), (a, 0)):
+                    if new == (a, b) or sum(map(bool, new)) > sum(map(bool, (a, b))):
+                        continue
+                    pair = [list(case[key][0]), list(case[key][1])]
+                    pair[0][k], pair[1][k] = new
+                    if attempt(**{key: [tuple(pair[0]), tuple(pair[1])]}):
+                        changed = True
+                        break
+    return case, calls
 
 
 if __name__ == '__main__':
-    body_a = (['addi x20, x0, 4', 'sw x20, 64(x0)'] +
-             [f'addi x{r}, x0, {r}' for r in range(1, 11)])
-    body_b = (['addi x20, x0, 5', 'sw x20, 64(x0)'] +
-             [f'addi x{r}, x0, {r}' for r in range(1, 11)])
-
+    body = ['addi x1, x0, 1', 'addi x2, x0, 2', 'sw x20, 64(x0)'] + \
+           [f'addi x{r}, x0, {r}' for r in range(3, 12)]
+    case = {'body': body, 'regs': [(4, 0), (5, 0)], 'mem': [(0,) * 8, (0,) * 8]}
     work = rp.build()
     try:
-        asm_a = '\n'.join(body_a) + HALT
-        asm_b = '\n'.join(body_b) + HALT
-        ta, tb, truncated = rp.run_two(work, asm_a, asm_b)
-        assert not truncated
-        before = ct.classify(ta, tb, 'constant_time')
-        print(f'before shrinking: {len(body_a)} body lines, classify = {before}')
-        assert before == 'hardware_leak'
-
-        shrunk_a, shrunk_b, calls = shrink_pair([], body_a, body_b, 'constant_time', work)
-        non_nop = [l for l in shrunk_a if l.strip() != 'nop']
-        print(f'after shrinking: {len(shrunk_a)} body lines ({calls} trial runs), non-nop lines:')
-        for l in non_nop:
-            print(f'    {l}')
-
-        asm_a2 = '\n'.join(shrunk_a) + HALT
-        asm_b2 = '\n'.join(shrunk_b) + HALT
-        ta2, tb2, truncated2 = rp.run_two(work, asm_a2, asm_b2)
-        assert not truncated2
-        after = ct.classify(ta2, tb2, 'constant_time')
-        print(f'shrunk pair still classifies as: {after}')
-        assert after == 'hardware_leak'
-        print(f'\nshrunk from 12 body lines to {len(non_nop)} non-nop lines')
-        assert len(non_nop) <= 2
+        assert leaks(work, case, 'constant_time')
+        small, calls = shrink(case, 'constant_time', work)
+        print(f'{len(body)} lines -> {len(small["body"])} in {calls} trials: {small["body"]} '
+              f'secrets {small["regs"]}')
+        assert len(small['body']) == 1
         print('self-test OK')
     finally:
         rp.cleanup(work)

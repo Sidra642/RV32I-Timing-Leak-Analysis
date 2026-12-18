@@ -18,7 +18,7 @@ import contracts as ct
 
 
 def build(src_dir=None, tb_path=None, defines=None):
-    src_dir = src_dir or os.path.join(REPO, 'RTL')
+    src_dir = os.path.abspath(src_dir or os.path.join(REPO, 'RTL'))   # iverilog runs in a temp dir
     tb_path = tb_path or os.path.join(REPO, 'tb', 'tb_trace.sv')
     if not os.path.exists(tb_path):
         sys.exit(f'{tb_path} not found')
@@ -29,8 +29,7 @@ def build(src_dir=None, tb_path=None, defines=None):
     cmd = ['iverilog', '-g2012'] + define_flags + ['-s', 'tb_trace', '-o', 'sim.out'] + rtl_files + [tb_path]
     r = subprocess.run(cmd, cwd=work, capture_output=True, text=True)
     if r.returncode != 0:
-        print(r.stdout + r.stderr)
-        sys.exit('iverilog compile failed')
+        raise RuntimeError('iverilog compile failed:\n' + (r.stdout + r.stderr)[-800:])
     return work
 
 
@@ -38,14 +37,19 @@ def cleanup(work):
     shutil.rmtree(work, ignore_errors=True)
 
 
-def run_one(work, asm_text, cycles=None, timeout=10):
+def run_one(work, asm_text, cycles=None, timeout=10, secmem=None):
     words = tp.assemble(asm_text)
     if cycles is None:
         cycles = len(words) * 20 + 100
     with open(os.path.join(work, 'program.hex'), 'w') as f:
         f.write('\n'.join(f'{w:08x}' for w in words) + '\n')
+    args = ['vvp', 'sim.out', f'+CYCLES={cycles}']
+    if secmem is not None:
+        with open(os.path.join(work, 'secmem.hex'), 'w') as f:
+            f.write('\n'.join(f'{v & 0xFFFFFFFF:08x}' for v in secmem) + '\n')
+        args.append('+SECMEM=secmem.hex')
     try:
-        r = subprocess.run(['vvp', 'sim.out', f'+CYCLES={cycles}'], cwd=work,
+        r = subprocess.run(args, cwd=work,
                            capture_output=True, text=True, timeout=timeout)
     except subprocess.TimeoutExpired:
         raise RuntimeError('simulator timed out')
@@ -60,9 +64,9 @@ def looks_truncated(trace):
     return len(trimmed) == len(trace)
 
 
-def run_two(work, asm_a, asm_b, cycles=None, timeout=10):
-    ta = run_one(work, asm_a, cycles, timeout)
-    tb = run_one(work, asm_b, cycles, timeout)
+def run_two(work, asm_a, asm_b, cycles=None, timeout=10, mem_a=None, mem_b=None):
+    ta = run_one(work, asm_a, cycles, timeout, mem_a)
+    tb = run_one(work, asm_b, cycles, timeout, mem_b)
     truncated = looks_truncated(ta) or looks_truncated(tb)
     return ta, tb, truncated
 

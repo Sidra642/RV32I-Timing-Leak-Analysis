@@ -1,0 +1,11 @@
+--- a/mem_timing.sv
++++ b/mem_timing.sv
+@@ -40,7 +40,7 @@
+     wire hit        = (CACHE_EN == 0) || (v[idx] && tag[idx] == t);
+     wire need_write = is_store && !(SILENT_STORE_SKIP && silent);
+ 
+-    wire miss_busy  = req && !hit;
++    wire miss_busy  = 1'b0;
+     wire write_busy = req && hit && need_write && (wcnt < WRITE_PENALTY);
+     assign stall    = miss_busy || write_busy;
+ 

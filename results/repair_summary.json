@@ -1,0 +1,3540 @@
+{
+ "classes": [
+  "branch",
+  "store"
+ ],
+ "chosen": {
+  "branch": "template:branch_constant_latency",
+  "store": "flag:CFG_SILENT_SKIP=0"
+ },
+ "accepted": {
+  "branch": [
+   "template:branch_constant_latency"
+  ],
+  "store": [
+   "const:mem_timing.sv:43:miss_busy=0",
+   "const:mem_timing.sv:45:stall=0",
+   "tie:top.sv:416:req=0",
+   "flag:CFG_WRITE_PENALTY=0",
+   "const:Data_memory.sv:64:silent_store=1",
+   "const:mem_timing.sv:41:need_write=0",
+   "const:mem_timing.sv:44:write_busy=0",
+   "tie:top.sv:417:is_store=0",
+   "tie:top.sv:418:silent=1",
+   "flag:CFG_SILENT_SKIP=0",
+   "const:Data_memory.sv:64:silent_store=0",
+   "tie:top.sv:418:silent=0",
+   "const:mem_timing.sv:41:need_write=1"
+  ]
+ },
+ "results": [
+  {
+   "id": "none",
+   "family": "none",
+   "desc": "no change (control)",
+   "stage": "done",
+   "regression": "60 tests",
+   "riscv": "ok",
+   "replay_fixed": [],
+   "truncated": 0,
+   "scan_programs": 20,
+   "cost": {
+    "store_heavy": 19,
+    "mem_copy": 42,
+    "table_lookup": 110,
+    "branch_loop": 47,
+    "mixed": 25
+   },
+   "probe": {
+    "miss": 8,
+    "store_real": 3,
+    "store_silent": 0
+   },
+   "secs": 54.9
+  },
+  {
+   "id": "flag:CFG_CACHE_EN=0",
+   "family": "flag",
+   "desc": "CFG_CACHE_EN 1 -> 0",
+   "stage": "done",
+   "regression": "60 tests",
+   "riscv": "ok",
+   "replay_fixed": [],
+   "truncated": 0,
+   "scan_programs": 20,
+   "cost": {
+    "store_heavy": 11,
+    "mem_copy": 26,
+    "table_lookup": 14,
+    "branch_loop": 47,
+    "mixed": 17
+   },
+   "probe": {
+    "miss": 0,
+    "store_real": 3,
+    "store_silent": 0
+   },
+   "secs": 54.3
+  },
+  {
+   "id": "flag:CFG_MISS_PENALTY=0",
+   "family": "flag",
+   "desc": "CFG_MISS_PENALTY 8 -> 0",
+   "stage": "trace-equivalence",
+   "secs": 0.1
+  },
+  {
+   "id": "flag:CFG_MISS_PENALTY=1",
+   "family": "flag",
+   "desc": "CFG_MISS_PENALTY 8 -> 1",
+   "stage": "done",
+   "regression": "60 tests",
+   "riscv": "ok",
+   "replay_fixed": [],
+   "truncated": 0,
+   "scan_programs": 20,
+   "cost": {
+    "store_heavy": 12,
+    "mem_copy": 28,
+    "table_lookup": 26,
+    "branch_loop": 47,
+    "mixed": 18
+   },
+   "probe": {
+    "miss": 1,
+    "store_real": 3,
+    "store_silent": 0
+   },
+   "secs": 55.5
+  },
+  {
+   "id": "flag:CFG_WRITE_PENALTY=0",
+   "family": "flag",
+   "desc": "CFG_WRITE_PENALTY 3 -> 0",
+   "stage": "done",
+   "regression": "60 tests",
+   "riscv": "ok",
+   "replay_fixed": [
+    "store"
+   ],
+   "truncated": 0,
+   "scan_programs": 100,
+   "cost": {
+    "store_heavy": 16,
+    "mem_copy": 30,
+    "table_lookup": 110,
+    "branch_loop": 47,
+    "mixed": 19
+   },
+   "probe": {
+    "miss": 8,
+    "store_real": 0,
+    "store_silent": 0
+   },
+   "secs": 166.8
+  },
+  {
+   "id": "flag:CFG_WRITE_PENALTY=1",
+   "family": "flag",
+   "desc": "CFG_WRITE_PENALTY 3 -> 1",
+   "stage": "done",
+   "regression": "60 tests",
+   "riscv": "ok",
+   "replay_fixed": [],
+   "truncated": 0,
+   "scan_programs": 20,
+   "cost": {
+    "store_heavy": 17,
+    "mem_copy": 34,
+    "table_lookup": 110,
+    "branch_loop": 47,
+    "mixed": 21
+   },
+   "probe": {
+    "miss": 8,
+    "store_real": 1,
+    "store_silent": 0
+   },
+   "secs": 54.4
+  },
+  {
+   "id": "flag:CFG_SILENT_SKIP=0",
+   "family": "flag",
+   "desc": "CFG_SILENT_SKIP 1 -> 0",
+   "stage": "done",
+   "regression": "60 tests",
+   "riscv": "ok",
+   "replay_fixed": [
+    "store"
+   ],
+   "truncated": 0,
+   "scan_programs": 100,
+   "cost": {
+    "store_heavy": 34,
+    "mem_copy": 42,
+    "table_lookup": 110,
+    "branch_loop": 47,
+    "mixed": 28
+   },
+   "probe": {
+    "miss": 8,
+    "store_real": 3,
+    "store_silent": 3
+   },
+   "secs": 166.7
+  },
+  {
+   "id": "template:branch_constant_latency",
+   "family": "template",
+   "desc": "every conditional branch flushes and refetches, taken or not (constant penalty)",
+   "stage": "done",
+   "regression": "60 tests",
+   "riscv": "ok",
+   "replay_fixed": [
+    "branch"
+   ],
+   "truncated": 0,
+   "scan_programs": 100,
+   "cost": {
+    "store_heavy": 19,
+    "mem_copy": 42,
+    "table_lookup": 110,
+    "branch_loop": 49,
+    "mixed": 27
+   },
+   "probe": {
+    "miss": 8,
+    "store_real": 3,
+    "store_silent": 0
+   },
+   "secs": 168.9
+  },
+  {
+   "id": "const:Data_memory.sv:23:widx=0",
+   "family": "const",
+   "desc": "Data_memory.sv:23 widx = 1'b0",
+   "stage": "regression",
+   "regression": "load_use_stall: x1: expected 0x00000004, got 0x00000000",
+   "secs": 4.2
+  },
+  {
+   "id": "const:Data_memory.sv:23:widx=1",
+   "family": "const",
+   "desc": "Data_memory.sv:23 widx = 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 1.1
+  },
+  {
+   "id": "const:Data_memory.sv:24:byte_off=0",
+   "family": "const",
+   "desc": "Data_memory.sv:24 byte_off = 1'b0",
+   "stage": "regression",
+   "regression": "mem_byte_half_word: x8: expected 0x007f00ff, got 0xffff007f",
+   "secs": 4.9
+  },
+  {
+   "id": "const:Data_memory.sv:24:byte_off=1",
+   "family": "const",
+   "desc": "Data_memory.sv:24 byte_off = 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 1.4
+  },
+  {
+   "id": "const:Data_memory.sv:27:word_r=0",
+   "family": "const",
+   "desc": "Data_memory.sv:27 word_r = 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 1.5
+  },
+  {
+   "id": "const:Data_memory.sv:27:word_r=1",
+   "family": "const",
+   "desc": "Data_memory.sv:27 word_r = 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 1.2
+  },
+  {
+   "id": "const:Data_memory.sv:28:byte_sel=0",
+   "family": "const",
+   "desc": "Data_memory.sv:28 byte_sel = 1'b0",
+   "stage": "regression",
+   "regression": "mem_byte_half_word: x9: expected 0xffffffff, got 0x00000000",
+   "secs": 4.6
+  },
+  {
+   "id": "const:Data_memory.sv:28:byte_sel=1",
+   "family": "const",
+   "desc": "Data_memory.sv:28 byte_sel = 1'b1",
+   "stage": "regression",
+   "regression": "mem_byte_half_word: x9: expected 0xffffffff, got 0x00000001",
+   "secs": 4.8
+  },
+  {
+   "id": "const:Data_memory.sv:31:half_sel=0",
+   "family": "const",
+   "desc": "Data_memory.sv:31 half_sel = 1'b0",
+   "stage": "regression",
+   "regression": "mem_byte_half_word: x11: expected 0x0000007f, got 0x00000000",
+   "secs": 4.5
+  },
+  {
+   "id": "const:Data_memory.sv:31:half_sel=1",
+   "family": "const",
+   "desc": "Data_memory.sv:31 half_sel = 1'b1",
+   "stage": "regression",
+   "regression": "mem_byte_half_word: x11: expected 0x0000007f, got 0x00000001",
+   "secs": 4.3
+  },
+  {
+   "id": "const:Data_memory.sv:44:MemData_out=0",
+   "family": "const",
+   "desc": "Data_memory.sv:44 MemData_out = 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 1.2
+  },
+  {
+   "id": "const:Data_memory.sv:44:MemData_out=1",
+   "family": "const",
+   "desc": "Data_memory.sv:44 MemData_out = 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 1.2
+  },
+  {
+   "id": "const:Data_memory.sv:64:silent_store=0",
+   "family": "const",
+   "desc": "Data_memory.sv:64 silent_store = 1'b0",
+   "stage": "done",
+   "regression": "60 tests",
+   "riscv": "ok",
+   "replay_fixed": [
+    "store"
+   ],
+   "truncated": 0,
+   "scan_programs": 100,
+   "cost": {
+    "store_heavy": 34,
+    "mem_copy": 42,
+    "table_lookup": 110,
+    "branch_loop": 47,
+    "mixed": 28
+   },
+   "probe": {
+    "miss": 8,
+    "store_real": 3,
+    "store_silent": 3
+   },
+   "secs": 165.8
+  },
+  {
+   "id": "const:Data_memory.sv:64:silent_store=1",
+   "family": "const",
+   "desc": "Data_memory.sv:64 silent_store = 1'b1",
+   "stage": "done",
+   "regression": "60 tests",
+   "riscv": "ok",
+   "replay_fixed": [
+    "store"
+   ],
+   "truncated": 0,
+   "scan_programs": 100,
+   "cost": {
+    "store_heavy": 16,
+    "mem_copy": 30,
+    "table_lookup": 110,
+    "branch_loop": 47,
+    "mixed": 19
+   },
+   "probe": {
+    "miss": 8,
+    "store_real": 0,
+    "store_silent": 0
+   },
+   "secs": 166.4
+  },
+  {
+   "id": "const:Imm_Shifter.sv:10:imm_out=0",
+   "family": "const",
+   "desc": "Imm_Shifter.sv:10 imm_out = 1'b0",
+   "stage": "done",
+   "regression": "60 tests",
+   "riscv": "ok",
+   "replay_fixed": [],
+   "truncated": 0,
+   "scan_programs": 20,
+   "cost": {
+    "store_heavy": 19,
+    "mem_copy": 42,
+    "table_lookup": 110,
+    "branch_loop": 47,
+    "mixed": 25
+   },
+   "probe": {
+    "miss": 8,
+    "store_real": 3,
+    "store_silent": 0
+   },
+   "secs": 52.4
+  },
+  {
+   "id": "const:Imm_Shifter.sv:10:imm_out=1",
+   "family": "const",
+   "desc": "Imm_Shifter.sv:10 imm_out = 1'b1",
+   "stage": "done",
+   "regression": "60 tests",
+   "riscv": "ok",
+   "replay_fixed": [],
+   "truncated": 0,
+   "scan_programs": 20,
+   "cost": {
+    "store_heavy": 19,
+    "mem_copy": 42,
+    "table_lookup": 110,
+    "branch_loop": 47,
+    "mixed": 25
+   },
+   "probe": {
+    "miss": 8,
+    "store_real": 3,
+    "store_silent": 0
+   },
+   "secs": 52.7
+  },
+  {
+   "id": "const:PC_adder.sv:4:NextoPC=0",
+   "family": "const",
+   "desc": "PC_adder.sv:4 NextoPC = 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "const:PC_adder.sv:4:NextoPC=1",
+   "family": "const",
+   "desc": "PC_adder.sv:4 NextoPC = 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "const:alu.sv:42:zero=0",
+   "family": "const",
+   "desc": "alu.sv:42 zero = 1'b0",
+   "stage": "done",
+   "regression": "60 tests",
+   "riscv": "ok",
+   "replay_fixed": [],
+   "truncated": 0,
+   "scan_programs": 20,
+   "cost": {
+    "store_heavy": 19,
+    "mem_copy": 42,
+    "table_lookup": 110,
+    "branch_loop": 47,
+    "mixed": 25
+   },
+   "probe": {
+    "miss": 8,
+    "store_real": 3,
+    "store_silent": 0
+   },
+   "secs": 52.7
+  },
+  {
+   "id": "const:alu.sv:42:zero=1",
+   "family": "const",
+   "desc": "alu.sv:42 zero = 1'b1",
+   "stage": "done",
+   "regression": "60 tests",
+   "riscv": "ok",
+   "replay_fixed": [],
+   "truncated": 0,
+   "scan_programs": 20,
+   "cost": {
+    "store_heavy": 19,
+    "mem_copy": 42,
+    "table_lookup": 110,
+    "branch_loop": 47,
+    "mixed": 25
+   },
+   "probe": {
+    "miss": 8,
+    "store_real": 3,
+    "store_silent": 0
+   },
+   "secs": 54.5
+  },
+  {
+   "id": "const:alu.sv:43:negative=0",
+   "family": "const",
+   "desc": "alu.sv:43 negative = 1'b0",
+   "stage": "done",
+   "regression": "60 tests",
+   "riscv": "ok",
+   "replay_fixed": [],
+   "truncated": 0,
+   "scan_programs": 20,
+   "cost": {
+    "store_heavy": 19,
+    "mem_copy": 42,
+    "table_lookup": 110,
+    "branch_loop": 47,
+    "mixed": 25
+   },
+   "probe": {
+    "miss": 8,
+    "store_real": 3,
+    "store_silent": 0
+   },
+   "secs": 55.0
+  },
+  {
+   "id": "const:alu.sv:43:negative=1",
+   "family": "const",
+   "desc": "alu.sv:43 negative = 1'b1",
+   "stage": "done",
+   "regression": "60 tests",
+   "riscv": "ok",
+   "replay_fixed": [],
+   "truncated": 0,
+   "scan_programs": 20,
+   "cost": {
+    "store_heavy": 19,
+    "mem_copy": 42,
+    "table_lookup": 110,
+    "branch_loop": 47,
+    "mixed": 25
+   },
+   "probe": {
+    "miss": 8,
+    "store_real": 3,
+    "store_silent": 0
+   },
+   "secs": 54.6
+  },
+  {
+   "id": "const:alu.sv:44:carry=0",
+   "family": "const",
+   "desc": "alu.sv:44 carry = 1'b0",
+   "stage": "done",
+   "regression": "60 tests",
+   "riscv": "ok",
+   "replay_fixed": [],
+   "truncated": 0,
+   "scan_programs": 20,
+   "cost": {
+    "store_heavy": 19,
+    "mem_copy": 42,
+    "table_lookup": 110,
+    "branch_loop": 47,
+    "mixed": 25
+   },
+   "probe": {
+    "miss": 8,
+    "store_real": 3,
+    "store_silent": 0
+   },
+   "secs": 54.6
+  },
+  {
+   "id": "const:alu.sv:44:carry=1",
+   "family": "const",
+   "desc": "alu.sv:44 carry = 1'b1",
+   "stage": "done",
+   "regression": "60 tests",
+   "riscv": "ok",
+   "replay_fixed": [],
+   "truncated": 0,
+   "scan_programs": 20,
+   "cost": {
+    "store_heavy": 19,
+    "mem_copy": 42,
+    "table_lookup": 110,
+    "branch_loop": 47,
+    "mixed": 25
+   },
+   "probe": {
+    "miss": 8,
+    "store_real": 3,
+    "store_silent": 0
+   },
+   "secs": 54.0
+  },
+  {
+   "id": "const:alu.sv:47:overflow=0",
+   "family": "const",
+   "desc": "alu.sv:47 overflow = 1'b0",
+   "stage": "done",
+   "regression": "60 tests",
+   "riscv": "ok",
+   "replay_fixed": [],
+   "truncated": 0,
+   "scan_programs": 20,
+   "cost": {
+    "store_heavy": 19,
+    "mem_copy": 42,
+    "table_lookup": 110,
+    "branch_loop": 47,
+    "mixed": 25
+   },
+   "probe": {
+    "miss": 8,
+    "store_real": 3,
+    "store_silent": 0
+   },
+   "secs": 52.9
+  },
+  {
+   "id": "const:alu.sv:47:overflow=1",
+   "family": "const",
+   "desc": "alu.sv:47 overflow = 1'b1",
+   "stage": "done",
+   "regression": "60 tests",
+   "riscv": "ok",
+   "replay_fixed": [],
+   "truncated": 0,
+   "scan_programs": 20,
+   "cost": {
+    "store_heavy": 19,
+    "mem_copy": 42,
+    "table_lookup": 110,
+    "branch_loop": 47,
+    "mixed": 25
+   },
+   "probe": {
+    "miss": 8,
+    "store_real": 3,
+    "store_silent": 0
+   },
+   "secs": 52.4
+  },
+  {
+   "id": "const:hazard_detection_unit.sv:28:hazard=0",
+   "family": "const",
+   "desc": "hazard_detection_unit.sv:28 hazard = 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 1.2
+  },
+  {
+   "id": "const:hazard_detection_unit.sv:28:hazard=1",
+   "family": "const",
+   "desc": "hazard_detection_unit.sv:28 hazard = 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.1
+  },
+  {
+   "id": "const:hazard_detection_unit.sv:30:stall=0",
+   "family": "const",
+   "desc": "hazard_detection_unit.sv:30 stall = 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "const:hazard_detection_unit.sv:30:stall=1",
+   "family": "const",
+   "desc": "hazard_detection_unit.sv:30 stall = 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "const:hazard_detection_unit.sv:31:PCWrite=0",
+   "family": "const",
+   "desc": "hazard_detection_unit.sv:31 PCWrite = 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.3
+  },
+  {
+   "id": "const:hazard_detection_unit.sv:31:PCWrite=1",
+   "family": "const",
+   "desc": "hazard_detection_unit.sv:31 PCWrite = 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "const:hazard_detection_unit.sv:32:IF_ID_Write=0",
+   "family": "const",
+   "desc": "hazard_detection_unit.sv:32 IF_ID_Write = 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "const:hazard_detection_unit.sv:32:IF_ID_Write=1",
+   "family": "const",
+   "desc": "hazard_detection_unit.sv:32 IF_ID_Write = 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "const:inst_mem.sv:24:instruction_out=0",
+   "family": "const",
+   "desc": "inst_mem.sv:24 instruction_out = 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "const:inst_mem.sv:24:instruction_out=1",
+   "family": "const",
+   "desc": "inst_mem.sv:24 instruction_out = 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "const:mem_timing.sv:38:idx=0",
+   "family": "const",
+   "desc": "mem_timing.sv:38 idx = 1'b0",
+   "stage": "done",
+   "regression": "60 tests",
+   "riscv": "ok",
+   "replay_fixed": [],
+   "truncated": 0,
+   "scan_programs": 20,
+   "cost": {
+    "store_heavy": 19,
+    "mem_copy": 34,
+    "table_lookup": 30,
+    "branch_loop": 47,
+    "mixed": 25
+   },
+   "probe": {
+    "miss": 0,
+    "store_real": 3,
+    "store_silent": 0
+   },
+   "secs": 53.1
+  },
+  {
+   "id": "const:mem_timing.sv:38:idx=1",
+   "family": "const",
+   "desc": "mem_timing.sv:38 idx = 1'b1",
+   "stage": "done",
+   "regression": "60 tests",
+   "riscv": "ok",
+   "replay_fixed": [],
+   "truncated": 0,
+   "scan_programs": 20,
+   "cost": {
+    "store_heavy": 19,
+    "mem_copy": 34,
+    "table_lookup": 30,
+    "branch_loop": 47,
+    "mixed": 25
+   },
+   "probe": {
+    "miss": 0,
+    "store_real": 3,
+    "store_silent": 0
+   },
+   "secs": 52.1
+  },
+  {
+   "id": "const:mem_timing.sv:39:t=0",
+   "family": "const",
+   "desc": "mem_timing.sv:39 t = 1'b0",
+   "stage": "done",
+   "regression": "60 tests",
+   "riscv": "ok",
+   "replay_fixed": [],
+   "truncated": 0,
+   "scan_programs": 20,
+   "cost": {
+    "store_heavy": 19,
+    "mem_copy": 42,
+    "table_lookup": 110,
+    "branch_loop": 47,
+    "mixed": 25
+   },
+   "probe": {
+    "miss": 8,
+    "store_real": 3,
+    "store_silent": 0
+   },
+   "secs": 49.0
+  },
+  {
+   "id": "const:mem_timing.sv:39:t=1",
+   "family": "const",
+   "desc": "mem_timing.sv:39 t = 1'b1",
+   "stage": "done",
+   "regression": "60 tests",
+   "riscv": "ok",
+   "replay_fixed": [],
+   "truncated": 0,
+   "scan_programs": 20,
+   "cost": {
+    "store_heavy": 19,
+    "mem_copy": 42,
+    "table_lookup": 110,
+    "branch_loop": 47,
+    "mixed": 25
+   },
+   "probe": {
+    "miss": 8,
+    "store_real": 3,
+    "store_silent": 0
+   },
+   "secs": 48.6
+  },
+  {
+   "id": "const:mem_timing.sv:40:hit=0",
+   "family": "const",
+   "desc": "mem_timing.sv:40 hit = 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.1
+  },
+  {
+   "id": "const:mem_timing.sv:40:hit=1",
+   "family": "const",
+   "desc": "mem_timing.sv:40 hit = 1'b1",
+   "stage": "done",
+   "regression": "60 tests",
+   "riscv": "ok",
+   "replay_fixed": [],
+   "truncated": 0,
+   "scan_programs": 20,
+   "cost": {
+    "store_heavy": 11,
+    "mem_copy": 26,
+    "table_lookup": 14,
+    "branch_loop": 47,
+    "mixed": 17
+   },
+   "probe": {
+    "miss": 0,
+    "store_real": 3,
+    "store_silent": 0
+   },
+   "secs": 50.0
+  },
+  {
+   "id": "const:mem_timing.sv:41:need_write=0",
+   "family": "const",
+   "desc": "mem_timing.sv:41 need_write = 1'b0",
+   "stage": "done",
+   "regression": "60 tests",
+   "riscv": "ok",
+   "replay_fixed": [
+    "store"
+   ],
+   "truncated": 0,
+   "scan_programs": 100,
+   "cost": {
+    "store_heavy": 16,
+    "mem_copy": 30,
+    "table_lookup": 110,
+    "branch_loop": 47,
+    "mixed": 19
+   },
+   "probe": {
+    "miss": 8,
+    "store_real": 0,
+    "store_silent": 0
+   },
+   "secs": 160.6
+  },
+  {
+   "id": "const:mem_timing.sv:41:need_write=1",
+   "family": "const",
+   "desc": "mem_timing.sv:41 need_write = 1'b1",
+   "stage": "done",
+   "regression": "60 tests",
+   "riscv": "ok",
+   "replay_fixed": [
+    "store"
+   ],
+   "truncated": 0,
+   "scan_programs": 100,
+   "cost": {
+    "store_heavy": 34,
+    "mem_copy": 54,
+    "table_lookup": 146,
+    "branch_loop": 47,
+    "mixed": 31
+   },
+   "probe": {
+    "miss": 8,
+    "store_real": 3,
+    "store_silent": 3
+   },
+   "secs": 160.2
+  },
+  {
+   "id": "const:mem_timing.sv:43:miss_busy=0",
+   "family": "const",
+   "desc": "mem_timing.sv:43 miss_busy = 1'b0",
+   "stage": "done",
+   "regression": "60 tests",
+   "riscv": "ok",
+   "replay_fixed": [
+    "store"
+   ],
+   "truncated": 0,
+   "scan_programs": 100,
+   "cost": {
+    "store_heavy": 8,
+    "mem_copy": 14,
+    "table_lookup": 14,
+    "branch_loop": 47,
+    "mixed": 11
+   },
+   "probe": {
+    "miss": 0,
+    "store_real": 0,
+    "store_silent": 0
+   },
+   "secs": 162.4
+  },
+  {
+   "id": "const:mem_timing.sv:43:miss_busy=1",
+   "family": "const",
+   "desc": "mem_timing.sv:43 miss_busy = 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.1
+  },
+  {
+   "id": "const:mem_timing.sv:44:write_busy=0",
+   "family": "const",
+   "desc": "mem_timing.sv:44 write_busy = 1'b0",
+   "stage": "done",
+   "regression": "60 tests",
+   "riscv": "ok",
+   "replay_fixed": [
+    "store"
+   ],
+   "truncated": 0,
+   "scan_programs": 100,
+   "cost": {
+    "store_heavy": 16,
+    "mem_copy": 30,
+    "table_lookup": 110,
+    "branch_loop": 47,
+    "mixed": 19
+   },
+   "probe": {
+    "miss": 8,
+    "store_real": 0,
+    "store_silent": 0
+   },
+   "secs": 160.0
+  },
+  {
+   "id": "const:mem_timing.sv:44:write_busy=1",
+   "family": "const",
+   "desc": "mem_timing.sv:44 write_busy = 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.1
+  },
+  {
+   "id": "const:mem_timing.sv:45:stall=0",
+   "family": "const",
+   "desc": "mem_timing.sv:45 stall = 1'b0",
+   "stage": "done",
+   "regression": "60 tests",
+   "riscv": "ok",
+   "replay_fixed": [
+    "store"
+   ],
+   "truncated": 0,
+   "scan_programs": 100,
+   "cost": {
+    "store_heavy": 8,
+    "mem_copy": 14,
+    "table_lookup": 14,
+    "branch_loop": 47,
+    "mixed": 11
+   },
+   "probe": {
+    "miss": 0,
+    "store_real": 0,
+    "store_silent": 0
+   },
+   "secs": 162.8
+  },
+  {
+   "id": "const:mem_timing.sv:45:stall=1",
+   "family": "const",
+   "desc": "mem_timing.sv:45 stall = 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.1
+  },
+  {
+   "id": "const:mux_ALUsrc.sv:5:Mux1_out=0",
+   "family": "const",
+   "desc": "mux_ALUsrc.sv:5 Mux1_out = 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "const:mux_ALUsrc.sv:5:Mux1_out=1",
+   "family": "const",
+   "desc": "mux_ALUsrc.sv:5 Mux1_out = 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "const:reg_file.sv:62:read_data1=0",
+   "family": "const",
+   "desc": "reg_file.sv:62 read_data1 = 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "const:reg_file.sv:62:read_data1=1",
+   "family": "const",
+   "desc": "reg_file.sv:62 read_data1 = 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "const:reg_file.sv:63:read_data2=0",
+   "family": "const",
+   "desc": "reg_file.sv:63 read_data2 = 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "const:reg_file.sv:63:read_data2=1",
+   "family": "const",
+   "desc": "reg_file.sv:63 read_data2 = 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:120:ID_EX_MemRead=0",
+   "family": "tie",
+   "desc": "top.sv:120 tie .ID_EX_MemRead(MemRead_EX) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 1.1
+  },
+  {
+   "id": "tie:top.sv:120:ID_EX_MemRead=1",
+   "family": "tie",
+   "desc": "top.sv:120 tie .ID_EX_MemRead(MemRead_EX) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:121:ID_EX_Rd=0",
+   "family": "tie",
+   "desc": "top.sv:121 tie .ID_EX_Rd(Rd_EX) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 1.0
+  },
+  {
+   "id": "tie:top.sv:121:ID_EX_Rd=1",
+   "family": "tie",
+   "desc": "top.sv:121 tie .ID_EX_Rd(Rd_EX) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 1.0
+  },
+  {
+   "id": "tie:top.sv:122:IF_ID_Rs1=0",
+   "family": "tie",
+   "desc": "top.sv:122 tie .IF_ID_Rs1(Rs1_ID) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 1.0
+  },
+  {
+   "id": "tie:top.sv:122:IF_ID_Rs1=1",
+   "family": "tie",
+   "desc": "top.sv:122 tie .IF_ID_Rs1(Rs1_ID) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 1.1
+  },
+  {
+   "id": "tie:top.sv:123:IF_ID_Rs2=0",
+   "family": "tie",
+   "desc": "top.sv:123 tie .IF_ID_Rs2(Rs2_ID) to 1'b0",
+   "stage": "regression",
+   "regression": "load_use_stall: x9: expected 0x0000002c, got 0x00000018",
+   "secs": 3.7
+  },
+  {
+   "id": "tie:top.sv:123:IF_ID_Rs2=1",
+   "family": "tie",
+   "desc": "top.sv:123 tie .IF_ID_Rs2(Rs2_ID) to 1'b1",
+   "stage": "regression",
+   "regression": "load_use_stall: x9: expected 0x0000002c, got 0x00000018",
+   "secs": 4.0
+  },
+  {
+   "id": "tie:top.sv:124:stall=0",
+   "family": "tie",
+   "desc": "top.sv:124 tie .stall(stall) to 1'b0",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:124:stall=1",
+   "family": "tie",
+   "desc": "top.sv:124 tie .stall(stall) to 1'b1",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:125:PCWrite=0",
+   "family": "tie",
+   "desc": "top.sv:125 tie .PCWrite(PCWrite) to 1'b0",
+   "stage": "compile",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:125:PCWrite=1",
+   "family": "tie",
+   "desc": "top.sv:125 tie .PCWrite(PCWrite) to 1'b1",
+   "stage": "compile",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:126:IF_ID_Write=0",
+   "family": "tie",
+   "desc": "top.sv:126 tie .IF_ID_Write(IF_ID_Write) to 1'b0",
+   "stage": "compile",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:126:IF_ID_Write=1",
+   "family": "tie",
+   "desc": "top.sv:126 tie .IF_ID_Write(IF_ID_Write) to 1'b1",
+   "stage": "compile",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:131:EX_rs1=0",
+   "family": "tie",
+   "desc": "top.sv:131 tie .EX_rs1(Rs1_EX) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.4
+  },
+  {
+   "id": "tie:top.sv:131:EX_rs1=1",
+   "family": "tie",
+   "desc": "top.sv:131 tie .EX_rs1(Rs1_EX) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:132:EX_rs2=0",
+   "family": "tie",
+   "desc": "top.sv:132 tie .EX_rs2(Rs2_EX) to 1'b0",
+   "stage": "regression",
+   "regression": "branch_beq_gap0: x10: expected 0x00000020, got 0x00000021",
+   "secs": 1.8
+  },
+  {
+   "id": "tie:top.sv:132:EX_rs2=1",
+   "family": "tie",
+   "desc": "top.sv:132 tie .EX_rs2(Rs2_EX) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.5
+  },
+  {
+   "id": "tie:top.sv:133:MEM_rd=0",
+   "family": "tie",
+   "desc": "top.sv:133 tie .MEM_rd(Rd_MEM) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.7
+  },
+  {
+   "id": "tie:top.sv:133:MEM_rd=1",
+   "family": "tie",
+   "desc": "top.sv:133 tie .MEM_rd(Rd_MEM) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.3
+  },
+  {
+   "id": "tie:top.sv:134:MEM_RegWrite=0",
+   "family": "tie",
+   "desc": "top.sv:134 tie .MEM_RegWrite(RegWrite_MEM) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.7
+  },
+  {
+   "id": "tie:top.sv:134:MEM_RegWrite=1",
+   "family": "tie",
+   "desc": "top.sv:134 tie .MEM_RegWrite(RegWrite_MEM) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 1.2
+  },
+  {
+   "id": "tie:top.sv:135:WB_rd=0",
+   "family": "tie",
+   "desc": "top.sv:135 tie .WB_rd(Rd_WB) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.5
+  },
+  {
+   "id": "tie:top.sv:135:WB_rd=1",
+   "family": "tie",
+   "desc": "top.sv:135 tie .WB_rd(Rd_WB) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.3
+  },
+  {
+   "id": "tie:top.sv:136:WB_RegWrite=0",
+   "family": "tie",
+   "desc": "top.sv:136 tie .WB_RegWrite(RegWrite_WB) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.3
+  },
+  {
+   "id": "tie:top.sv:136:WB_RegWrite=1",
+   "family": "tie",
+   "desc": "top.sv:136 tie .WB_RegWrite(RegWrite_WB) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 1.0
+  },
+  {
+   "id": "tie:top.sv:137:forwardA=0",
+   "family": "tie",
+   "desc": "top.sv:137 tie .forwardA(forwardA) to 1'b0",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:137:forwardA=1",
+   "family": "tie",
+   "desc": "top.sv:137 tie .forwardA(forwardA) to 1'b1",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:138:forwardB=0",
+   "family": "tie",
+   "desc": "top.sv:138 tie .forwardB(forwardB) to 1'b0",
+   "stage": "compile",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:138:forwardB=1",
+   "family": "tie",
+   "desc": "top.sv:138 tie .forwardB(forwardB) to 1'b1",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:145:PC_in=0",
+   "family": "tie",
+   "desc": "top.sv:145 tie .PC_in(PC_mux_IF) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:145:PC_in=1",
+   "family": "tie",
+   "desc": "top.sv:145 tie .PC_in(PC_mux_IF) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:146:PC_out=0",
+   "family": "tie",
+   "desc": "top.sv:146 tie .PC_out(PC_IF) to 1'b0",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:146:PC_out=1",
+   "family": "tie",
+   "desc": "top.sv:146 tie .PC_out(PC_IF) to 1'b1",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:147:PCWrite=0",
+   "family": "tie",
+   "desc": "top.sv:147 tie .PCWrite((PCWrite | redirect_EX) & ~mem_stall) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:147:PCWrite=1",
+   "family": "tie",
+   "desc": "top.sv:147 tie .PCWrite((PCWrite | redirect_EX) & ~mem_stall) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:151:fromPC=0",
+   "family": "tie",
+   "desc": "top.sv:151 tie .fromPC(PC_IF) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:151:fromPC=1",
+   "family": "tie",
+   "desc": "top.sv:151 tie .fromPC(PC_IF) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:152:NextoPC=0",
+   "family": "tie",
+   "desc": "top.sv:152 tie .NextoPC(PC_next_IF) to 1'b0",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:152:NextoPC=1",
+   "family": "tie",
+   "desc": "top.sv:152 tie .NextoPC(PC_next_IF) to 1'b1",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:156:read_address=0",
+   "family": "tie",
+   "desc": "top.sv:156 tie .read_address(PC_IF) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:156:read_address=1",
+   "family": "tie",
+   "desc": "top.sv:156 tie .read_address(PC_IF) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:157:instruction_out=0",
+   "family": "tie",
+   "desc": "top.sv:157 tie .instruction_out(instruction_IF) to 1'b0",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:157:instruction_out=1",
+   "family": "tie",
+   "desc": "top.sv:157 tie .instruction_out(instruction_IF) to 1'b1",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:164:PC_in=0",
+   "family": "tie",
+   "desc": "top.sv:164 tie .PC_in(PC_IF) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.3
+  },
+  {
+   "id": "tie:top.sv:164:PC_in=1",
+   "family": "tie",
+   "desc": "top.sv:164 tie .PC_in(PC_IF) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:165:instruction_in=0",
+   "family": "tie",
+   "desc": "top.sv:165 tie .instruction_in(instruction_IF) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:165:instruction_in=1",
+   "family": "tie",
+   "desc": "top.sv:165 tie .instruction_in(instruction_IF) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:166:PC_out=0",
+   "family": "tie",
+   "desc": "top.sv:166 tie .PC_out(PC_ID) to 1'b0",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:166:PC_out=1",
+   "family": "tie",
+   "desc": "top.sv:166 tie .PC_out(PC_ID) to 1'b1",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:167:instruction_out=0",
+   "family": "tie",
+   "desc": "top.sv:167 tie .instruction_out(instruction_ID) to 1'b0",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:167:instruction_out=1",
+   "family": "tie",
+   "desc": "top.sv:167 tie .instruction_out(instruction_ID) to 1'b1",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:168:IF_ID_Write=0",
+   "family": "tie",
+   "desc": "top.sv:168 tie .IF_ID_Write(IF_ID_Write & ~mem_stall) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:168:IF_ID_Write=1",
+   "family": "tie",
+   "desc": "top.sv:168 tie .IF_ID_Write(IF_ID_Write & ~mem_stall) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:169:flush=0",
+   "family": "tie",
+   "desc": "top.sv:169 tie .flush(redirect_EX & ~mem_stall) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.6
+  },
+  {
+   "id": "tie:top.sv:169:flush=1",
+   "family": "tie",
+   "desc": "top.sv:169 tie .flush(redirect_EX & ~mem_stall) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:183:RegWrite=0",
+   "family": "tie",
+   "desc": "top.sv:183 tie .RegWrite(RegWrite_WB) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:183:RegWrite=1",
+   "family": "tie",
+   "desc": "top.sv:183 tie .RegWrite(RegWrite_WB) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 1.1
+  },
+  {
+   "id": "tie:top.sv:184:Rs1=0",
+   "family": "tie",
+   "desc": "top.sv:184 tie .Rs1(Rs1_ID) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:184:Rs1=1",
+   "family": "tie",
+   "desc": "top.sv:184 tie .Rs1(Rs1_ID) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:185:Rs2=0",
+   "family": "tie",
+   "desc": "top.sv:185 tie .Rs2(Rs2_ID) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:185:Rs2=1",
+   "family": "tie",
+   "desc": "top.sv:185 tie .Rs2(Rs2_ID) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:186:Rd=0",
+   "family": "tie",
+   "desc": "top.sv:186 tie .Rd(Rd_WB) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:186:Rd=1",
+   "family": "tie",
+   "desc": "top.sv:186 tie .Rd(Rd_WB) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:187:Write_data=0",
+   "family": "tie",
+   "desc": "top.sv:187 tie .Write_data(WriteBack_WB) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:187:Write_data=1",
+   "family": "tie",
+   "desc": "top.sv:187 tie .Write_data(WriteBack_WB) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:188:read_data1=0",
+   "family": "tie",
+   "desc": "top.sv:188 tie .read_data1(Rd1_ID) to 1'b0",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:188:read_data1=1",
+   "family": "tie",
+   "desc": "top.sv:188 tie .read_data1(Rd1_ID) to 1'b1",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:189:read_data2=0",
+   "family": "tie",
+   "desc": "top.sv:189 tie .read_data2(Rd2_ID) to 1'b0",
+   "stage": "compile",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:189:read_data2=1",
+   "family": "tie",
+   "desc": "top.sv:189 tie .read_data2(Rd2_ID) to 1'b1",
+   "stage": "compile",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:197:opcode=0",
+   "family": "tie",
+   "desc": "top.sv:197 tie .opcode(instruction_ID[6:0]) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:197:opcode=1",
+   "family": "tie",
+   "desc": "top.sv:197 tie .opcode(instruction_ID[6:0]) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.3
+  },
+  {
+   "id": "tie:top.sv:198:instruction=0",
+   "family": "tie",
+   "desc": "top.sv:198 tie .instruction(instruction_ID) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:198:instruction=1",
+   "family": "tie",
+   "desc": "top.sv:198 tie .instruction(instruction_ID) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:199:ImmExt=0",
+   "family": "tie",
+   "desc": "top.sv:199 tie .ImmExt(raw_imm_ID) to 1'b0",
+   "stage": "compile",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:199:ImmExt=1",
+   "family": "tie",
+   "desc": "top.sv:199 tie .ImmExt(raw_imm_ID) to 1'b1",
+   "stage": "compile",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:208:opcode=0",
+   "family": "tie",
+   "desc": "top.sv:208 tie .opcode(instruction_ID[6:0]) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:208:opcode=1",
+   "family": "tie",
+   "desc": "top.sv:208 tie .opcode(instruction_ID[6:0]) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:209:funct3=0",
+   "family": "tie",
+   "desc": "top.sv:209 tie .funct3(funct3_ID) to 1'b0",
+   "stage": "done",
+   "regression": "60 tests",
+   "riscv": "ok",
+   "replay_fixed": [],
+   "truncated": 0,
+   "scan_programs": 20,
+   "cost": {
+    "store_heavy": 19,
+    "mem_copy": 42,
+    "table_lookup": 110,
+    "branch_loop": 47,
+    "mixed": 25
+   },
+   "probe": {
+    "miss": 8,
+    "store_real": 3,
+    "store_silent": 0
+   },
+   "secs": 53.2
+  },
+  {
+   "id": "tie:top.sv:209:funct3=1",
+   "family": "tie",
+   "desc": "top.sv:209 tie .funct3(funct3_ID) to 1'b1",
+   "stage": "done",
+   "regression": "60 tests",
+   "riscv": "ok",
+   "replay_fixed": [],
+   "truncated": 0,
+   "scan_programs": 20,
+   "cost": {
+    "store_heavy": 19,
+    "mem_copy": 42,
+    "table_lookup": 110,
+    "branch_loop": 47,
+    "mixed": 25
+   },
+   "probe": {
+    "miss": 8,
+    "store_real": 3,
+    "store_silent": 0
+   },
+   "secs": 52.1
+  },
+  {
+   "id": "tie:top.sv:214:RegWrite=0",
+   "family": "tie",
+   "desc": "top.sv:214 tie .RegWrite(RegWrite_ID) to 1'b0",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:214:RegWrite=1",
+   "family": "tie",
+   "desc": "top.sv:214 tie .RegWrite(RegWrite_ID) to 1'b1",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:215:ALUSrc=0",
+   "family": "tie",
+   "desc": "top.sv:215 tie .ALUSrc(ALUSrc_ID) to 1'b0",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:215:ALUSrc=1",
+   "family": "tie",
+   "desc": "top.sv:215 tie .ALUSrc(ALUSrc_ID) to 1'b1",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:216:ALUOp=0",
+   "family": "tie",
+   "desc": "top.sv:216 tie .ALUOp(ALUOp_ID) to 1'b0",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:216:ALUOp=1",
+   "family": "tie",
+   "desc": "top.sv:216 tie .ALUOp(ALUOp_ID) to 1'b1",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:217:MemRead=0",
+   "family": "tie",
+   "desc": "top.sv:217 tie .MemRead(MemRead_ID) to 1'b0",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:217:MemRead=1",
+   "family": "tie",
+   "desc": "top.sv:217 tie .MemRead(MemRead_ID) to 1'b1",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:218:MemWrite=0",
+   "family": "tie",
+   "desc": "top.sv:218 tie .MemWrite(MemWrite_ID) to 1'b0",
+   "stage": "compile",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:218:MemWrite=1",
+   "family": "tie",
+   "desc": "top.sv:218 tie .MemWrite(MemWrite_ID) to 1'b1",
+   "stage": "compile",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:219:MemtoReg=0",
+   "family": "tie",
+   "desc": "top.sv:219 tie .MemtoReg(MemtoReg_ID) to 1'b0",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:219:MemtoReg=1",
+   "family": "tie",
+   "desc": "top.sv:219 tie .MemtoReg(MemtoReg_ID) to 1'b1",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:220:jump=0",
+   "family": "tie",
+   "desc": "top.sv:220 tie .jump(jump_ID) to 1'b0",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:220:jump=1",
+   "family": "tie",
+   "desc": "top.sv:220 tie .jump(jump_ID) to 1'b1",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:221:is_csr=0",
+   "family": "tie",
+   "desc": "top.sv:221 tie .is_csr(is_csr_ID) to 1'b0",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:221:is_csr=1",
+   "family": "tie",
+   "desc": "top.sv:221 tie .is_csr(is_csr_ID) to 1'b1",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:229:PC_in=0",
+   "family": "tie",
+   "desc": "top.sv:229 tie .PC_in(PC_ID) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.3
+  },
+  {
+   "id": "tie:top.sv:229:PC_in=1",
+   "family": "tie",
+   "desc": "top.sv:229 tie .PC_in(PC_ID) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:230:Rd1_in=0",
+   "family": "tie",
+   "desc": "top.sv:230 tie .Rd1_in(Rd1_ID) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:230:Rd1_in=1",
+   "family": "tie",
+   "desc": "top.sv:230 tie .Rd1_in(Rd1_ID) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:231:Rd2_in=0",
+   "family": "tie",
+   "desc": "top.sv:231 tie .Rd2_in(Rd2_ID) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:231:Rd2_in=1",
+   "family": "tie",
+   "desc": "top.sv:231 tie .Rd2_in(Rd2_ID) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:232:ImmExt_in=0",
+   "family": "tie",
+   "desc": "top.sv:232 tie .ImmExt_in(ImmExt_ID) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:232:ImmExt_in=1",
+   "family": "tie",
+   "desc": "top.sv:232 tie .ImmExt_in(ImmExt_ID) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:233:Rs1_in=0",
+   "family": "tie",
+   "desc": "top.sv:233 tie .Rs1_in(Rs1_ID) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.3
+  },
+  {
+   "id": "tie:top.sv:233:Rs1_in=1",
+   "family": "tie",
+   "desc": "top.sv:233 tie .Rs1_in(Rs1_ID) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:234:Rs2_in=0",
+   "family": "tie",
+   "desc": "top.sv:234 tie .Rs2_in(Rs2_ID) to 1'b0",
+   "stage": "regression",
+   "regression": "branch_beq_gap0: x10: expected 0x00000020, got 0x00000021",
+   "secs": 1.7
+  },
+  {
+   "id": "tie:top.sv:234:Rs2_in=1",
+   "family": "tie",
+   "desc": "top.sv:234 tie .Rs2_in(Rs2_ID) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.6
+  },
+  {
+   "id": "tie:top.sv:235:Rd_in=0",
+   "family": "tie",
+   "desc": "top.sv:235 tie .Rd_in(Rd_ID) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:235:Rd_in=1",
+   "family": "tie",
+   "desc": "top.sv:235 tie .Rd_in(Rd_ID) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:236:RegWrite_in=0",
+   "family": "tie",
+   "desc": "top.sv:236 tie .RegWrite_in(RegWrite_ID) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:236:RegWrite_in=1",
+   "family": "tie",
+   "desc": "top.sv:236 tie .RegWrite_in(RegWrite_ID) to 1'b1",
+   "stage": "regression",
+   "regression": "branch_beq_gap0: x12: expected 0x0000003b, got 0x00000005",
+   "secs": 1.6
+  },
+  {
+   "id": "tie:top.sv:237:ALUSrc_in=0",
+   "family": "tie",
+   "desc": "top.sv:237 tie .ALUSrc_in(ALUSrc_ID) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:237:ALUSrc_in=1",
+   "family": "tie",
+   "desc": "top.sv:237 tie .ALUSrc_in(ALUSrc_ID) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.7
+  },
+  {
+   "id": "tie:top.sv:238:MemRead_in=0",
+   "family": "tie",
+   "desc": "top.sv:238 tie .MemRead_in(MemRead_ID) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:238:MemRead_in=1",
+   "family": "tie",
+   "desc": "top.sv:238 tie .MemRead_in(MemRead_ID) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:239:MemWrite_in=0",
+   "family": "tie",
+   "desc": "top.sv:239 tie .MemWrite_in(MemWrite_ID) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:239:MemWrite_in=1",
+   "family": "tie",
+   "desc": "top.sv:239 tie .MemWrite_in(MemWrite_ID) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:240:ALUOp_in=0",
+   "family": "tie",
+   "desc": "top.sv:240 tie .ALUOp_in(ALUOp_ID) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.8
+  },
+  {
+   "id": "tie:top.sv:240:ALUOp_in=1",
+   "family": "tie",
+   "desc": "top.sv:240 tie .ALUOp_in(ALUOp_ID) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:241:MemtoReg_in=0",
+   "family": "tie",
+   "desc": "top.sv:241 tie .MemtoReg_in(MemtoReg_ID) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 1.1
+  },
+  {
+   "id": "tie:top.sv:241:MemtoReg_in=1",
+   "family": "tie",
+   "desc": "top.sv:241 tie .MemtoReg_in(MemtoReg_ID) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:242:jump_in=0",
+   "family": "tie",
+   "desc": "top.sv:242 tie .jump_in(jump_ID) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.3
+  },
+  {
+   "id": "tie:top.sv:242:jump_in=1",
+   "family": "tie",
+   "desc": "top.sv:242 tie .jump_in(jump_ID) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:243:funct3_in=0",
+   "family": "tie",
+   "desc": "top.sv:243 tie .funct3_in(funct3_ID) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.4
+  },
+  {
+   "id": "tie:top.sv:243:funct3_in=1",
+   "family": "tie",
+   "desc": "top.sv:243 tie .funct3_in(funct3_ID) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.3
+  },
+  {
+   "id": "tie:top.sv:244:fun7_in=0",
+   "family": "tie",
+   "desc": "top.sv:244 tie .fun7_in(fun7_ID) to 1'b0",
+   "stage": "regression",
+   "regression": "alu_spaced (no hazards): x5: expected 0x0000006b, got 0x0000005d",
+   "secs": 4.4
+  },
+  {
+   "id": "tie:top.sv:244:fun7_in=1",
+   "family": "tie",
+   "desc": "top.sv:244 tie .fun7_in(fun7_ID) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 1.1
+  },
+  {
+   "id": "tie:top.sv:245:PC_out=0",
+   "family": "tie",
+   "desc": "top.sv:245 tie .PC_out(PC_EX) to 1'b0",
+   "stage": "compile",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:245:PC_out=1",
+   "family": "tie",
+   "desc": "top.sv:245 tie .PC_out(PC_EX) to 1'b1",
+   "stage": "compile",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:246:Rd1_out=0",
+   "family": "tie",
+   "desc": "top.sv:246 tie .Rd1_out(Rd1_EX) to 1'b0",
+   "stage": "compile",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:246:Rd1_out=1",
+   "family": "tie",
+   "desc": "top.sv:246 tie .Rd1_out(Rd1_EX) to 1'b1",
+   "stage": "compile",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:247:Rd2_out=0",
+   "family": "tie",
+   "desc": "top.sv:247 tie .Rd2_out(Rd2_EX) to 1'b0",
+   "stage": "compile",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:247:Rd2_out=1",
+   "family": "tie",
+   "desc": "top.sv:247 tie .Rd2_out(Rd2_EX) to 1'b1",
+   "stage": "compile",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:248:ImmExt_out=0",
+   "family": "tie",
+   "desc": "top.sv:248 tie .ImmExt_out(ImmExt_EX) to 1'b0",
+   "stage": "compile",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:248:ImmExt_out=1",
+   "family": "tie",
+   "desc": "top.sv:248 tie .ImmExt_out(ImmExt_EX) to 1'b1",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:249:Rs1_out=0",
+   "family": "tie",
+   "desc": "top.sv:249 tie .Rs1_out(Rs1_EX) to 1'b0",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:249:Rs1_out=1",
+   "family": "tie",
+   "desc": "top.sv:249 tie .Rs1_out(Rs1_EX) to 1'b1",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:250:Rs2_out=0",
+   "family": "tie",
+   "desc": "top.sv:250 tie .Rs2_out(Rs2_EX) to 1'b0",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:250:Rs2_out=1",
+   "family": "tie",
+   "desc": "top.sv:250 tie .Rs2_out(Rs2_EX) to 1'b1",
+   "stage": "compile",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:251:Rd_out=0",
+   "family": "tie",
+   "desc": "top.sv:251 tie .Rd_out(Rd_EX) to 1'b0",
+   "stage": "compile",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:251:Rd_out=1",
+   "family": "tie",
+   "desc": "top.sv:251 tie .Rd_out(Rd_EX) to 1'b1",
+   "stage": "compile",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:252:RegWrite_out=0",
+   "family": "tie",
+   "desc": "top.sv:252 tie .RegWrite_out(RegWrite_EX) to 1'b0",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:252:RegWrite_out=1",
+   "family": "tie",
+   "desc": "top.sv:252 tie .RegWrite_out(RegWrite_EX) to 1'b1",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:253:ALUSrc_out=0",
+   "family": "tie",
+   "desc": "top.sv:253 tie .ALUSrc_out(ALUSrc_EX) to 1'b0",
+   "stage": "compile",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:253:ALUSrc_out=1",
+   "family": "tie",
+   "desc": "top.sv:253 tie .ALUSrc_out(ALUSrc_EX) to 1'b1",
+   "stage": "compile",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:254:MemRead_out=0",
+   "family": "tie",
+   "desc": "top.sv:254 tie .MemRead_out(MemRead_EX) to 1'b0",
+   "stage": "compile",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:254:MemRead_out=1",
+   "family": "tie",
+   "desc": "top.sv:254 tie .MemRead_out(MemRead_EX) to 1'b1",
+   "stage": "compile",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:255:MemWrite_out=0",
+   "family": "tie",
+   "desc": "top.sv:255 tie .MemWrite_out(MemWrite_EX) to 1'b0",
+   "stage": "compile",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:255:MemWrite_out=1",
+   "family": "tie",
+   "desc": "top.sv:255 tie .MemWrite_out(MemWrite_EX) to 1'b1",
+   "stage": "compile",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:256:ALUOp_out=0",
+   "family": "tie",
+   "desc": "top.sv:256 tie .ALUOp_out(ALUOp_EX) to 1'b0",
+   "stage": "compile",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:256:ALUOp_out=1",
+   "family": "tie",
+   "desc": "top.sv:256 tie .ALUOp_out(ALUOp_EX) to 1'b1",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:257:MemtoReg_out=0",
+   "family": "tie",
+   "desc": "top.sv:257 tie .MemtoReg_out(MemtoReg_EX) to 1'b0",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:257:MemtoReg_out=1",
+   "family": "tie",
+   "desc": "top.sv:257 tie .MemtoReg_out(MemtoReg_EX) to 1'b1",
+   "stage": "compile",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:258:jump_out=0",
+   "family": "tie",
+   "desc": "top.sv:258 tie .jump_out(jump_EX) to 1'b0",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:258:jump_out=1",
+   "family": "tie",
+   "desc": "top.sv:258 tie .jump_out(jump_EX) to 1'b1",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:259:funct3_out=0",
+   "family": "tie",
+   "desc": "top.sv:259 tie .funct3_out(funct3_EX) to 1'b0",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:259:funct3_out=1",
+   "family": "tie",
+   "desc": "top.sv:259 tie .funct3_out(funct3_EX) to 1'b1",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:260:fun7_out=0",
+   "family": "tie",
+   "desc": "top.sv:260 tie .fun7_out(fun7_EX) to 1'b0",
+   "stage": "compile",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:260:fun7_out=1",
+   "family": "tie",
+   "desc": "top.sv:260 tie .fun7_out(fun7_EX) to 1'b1",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:261:stall=0",
+   "family": "tie",
+   "desc": "top.sv:261 tie .stall(stall | redirect_EX) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.8
+  },
+  {
+   "id": "tie:top.sv:261:stall=1",
+   "family": "tie",
+   "desc": "top.sv:261 tie .stall(stall | redirect_EX) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:263:is_csr_in=0",
+   "family": "tie",
+   "desc": "top.sv:263 tie .is_csr_in(is_csr_ID) to 1'b0",
+   "stage": "done",
+   "regression": "60 tests",
+   "riscv": "ok",
+   "replay_fixed": [],
+   "truncated": 0,
+   "scan_programs": 20,
+   "cost": {
+    "store_heavy": 19,
+    "mem_copy": 42,
+    "table_lookup": 110,
+    "branch_loop": 47,
+    "mixed": 25
+   },
+   "probe": {
+    "miss": 8,
+    "store_real": 3,
+    "store_silent": 0
+   },
+   "secs": 55.4
+  },
+  {
+   "id": "tie:top.sv:263:is_csr_in=1",
+   "family": "tie",
+   "desc": "top.sv:263 tie .is_csr_in(is_csr_ID) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:264:is_csr_out=0",
+   "family": "tie",
+   "desc": "top.sv:264 tie .is_csr_out(is_csr_EX) to 1'b0",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:264:is_csr_out=1",
+   "family": "tie",
+   "desc": "top.sv:264 tie .is_csr_out(is_csr_EX) to 1'b1",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:266:hold=0",
+   "family": "tie",
+   "desc": "top.sv:266 tie .hold(mem_stall) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:266:hold=1",
+   "family": "tie",
+   "desc": "top.sv:266 tie .hold(mem_stall) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:270:fun7=0",
+   "family": "tie",
+   "desc": "top.sv:270 tie .fun7(fun7_EX) to 1'b0",
+   "stage": "regression",
+   "regression": "alu_spaced (no hazards): x5: expected 0x0000006b, got 0x0000005d",
+   "secs": 3.9
+  },
+  {
+   "id": "tie:top.sv:270:fun7=1",
+   "family": "tie",
+   "desc": "top.sv:270 tie .fun7(fun7_EX) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.8
+  },
+  {
+   "id": "tie:top.sv:271:fun3=0",
+   "family": "tie",
+   "desc": "top.sv:271 tie .fun3(funct3_EX) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 1.0
+  },
+  {
+   "id": "tie:top.sv:271:fun3=1",
+   "family": "tie",
+   "desc": "top.sv:271 tie .fun3(funct3_EX) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:272:ALUOp=0",
+   "family": "tie",
+   "desc": "top.sv:272 tie .ALUOp(ALUOp_EX) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 1.1
+  },
+  {
+   "id": "tie:top.sv:272:ALUOp=1",
+   "family": "tie",
+   "desc": "top.sv:272 tie .ALUOp(ALUOp_EX) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:273:Control_out=0",
+   "family": "tie",
+   "desc": "top.sv:273 tie .Control_out(control_EX) to 1'b0",
+   "stage": "compile",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:273:Control_out=1",
+   "family": "tie",
+   "desc": "top.sv:273 tie .Control_out(control_EX) to 1'b1",
+   "stage": "compile",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:306:sel1=0",
+   "family": "tie",
+   "desc": "top.sv:306 tie .sel1(ALUSrc_EX) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:306:sel1=1",
+   "family": "tie",
+   "desc": "top.sv:306 tie .sel1(ALUSrc_EX) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 1.4
+  },
+  {
+   "id": "tie:top.sv:307:A1=0",
+   "family": "tie",
+   "desc": "top.sv:307 tie .A1(forwardB_mux_out) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 1.0
+  },
+  {
+   "id": "tie:top.sv:307:A1=1",
+   "family": "tie",
+   "desc": "top.sv:307 tie .A1(forwardB_mux_out) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 1.4
+  },
+  {
+   "id": "tie:top.sv:308:B1=0",
+   "family": "tie",
+   "desc": "top.sv:308 tie .B1(ImmExt_EX) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.4
+  },
+  {
+   "id": "tie:top.sv:308:B1=1",
+   "family": "tie",
+   "desc": "top.sv:308 tie .B1(ImmExt_EX) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.4
+  },
+  {
+   "id": "tie:top.sv:309:Mux1_out=0",
+   "family": "tie",
+   "desc": "top.sv:309 tie .Mux1_out(mux1_EX) to 1'b0",
+   "stage": "compile",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:309:Mux1_out=1",
+   "family": "tie",
+   "desc": "top.sv:309 tie .Mux1_out(mux1_EX) to 1'b1",
+   "stage": "compile",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:313:A=0",
+   "family": "tie",
+   "desc": "top.sv:313 tie .A(forwardA_mux_out) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.3
+  },
+  {
+   "id": "tie:top.sv:313:A=1",
+   "family": "tie",
+   "desc": "top.sv:313 tie .A(forwardA_mux_out) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.3
+  },
+  {
+   "id": "tie:top.sv:314:B=0",
+   "family": "tie",
+   "desc": "top.sv:314 tie .B(mux1_EX) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.3
+  },
+  {
+   "id": "tie:top.sv:314:B=1",
+   "family": "tie",
+   "desc": "top.sv:314 tie .B(mux1_EX) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:315:Control_in=0",
+   "family": "tie",
+   "desc": "top.sv:315 tie .Control_in(control_EX) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.3
+  },
+  {
+   "id": "tie:top.sv:315:Control_in=1",
+   "family": "tie",
+   "desc": "top.sv:315 tie .Control_in(control_EX) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:316:ALU_Result=0",
+   "family": "tie",
+   "desc": "top.sv:316 tie .ALU_Result(ALU_result_EX) to 1'b0",
+   "stage": "compile",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:316:ALU_Result=1",
+   "family": "tie",
+   "desc": "top.sv:316 tie .ALU_Result(ALU_result_EX) to 1'b1",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:317:zero=0",
+   "family": "tie",
+   "desc": "top.sv:317 tie .zero(zero_EX_stage) to 1'b0",
+   "stage": "compile",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:317:zero=1",
+   "family": "tie",
+   "desc": "top.sv:317 tie .zero(zero_EX_stage) to 1'b1",
+   "stage": "compile",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:318:negative=0",
+   "family": "tie",
+   "desc": "top.sv:318 tie .negative(negative_EX_stage) to 1'b0",
+   "stage": "compile",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:318:negative=1",
+   "family": "tie",
+   "desc": "top.sv:318 tie .negative(negative_EX_stage) to 1'b1",
+   "stage": "compile",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:319:carry=0",
+   "family": "tie",
+   "desc": "top.sv:319 tie .carry(carry_EX_stage) to 1'b0",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:319:carry=1",
+   "family": "tie",
+   "desc": "top.sv:319 tie .carry(carry_EX_stage) to 1'b1",
+   "stage": "compile",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:320:overflow=0",
+   "family": "tie",
+   "desc": "top.sv:320 tie .overflow(overflow_EX_stage) to 1'b0",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:320:overflow=1",
+   "family": "tie",
+   "desc": "top.sv:320 tie .overflow(overflow_EX_stage) to 1'b1",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:333:ALU_result_in=0",
+   "family": "tie",
+   "desc": "top.sv:333 tie .ALU_result_in(ex_result_EX) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.3
+  },
+  {
+   "id": "tie:top.sv:333:ALU_result_in=1",
+   "family": "tie",
+   "desc": "top.sv:333 tie .ALU_result_in(ex_result_EX) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.3
+  },
+  {
+   "id": "tie:top.sv:334:Rd2_in=0",
+   "family": "tie",
+   "desc": "top.sv:334 tie .Rd2_in(forwardB_mux_out) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 1.3
+  },
+  {
+   "id": "tie:top.sv:334:Rd2_in=1",
+   "family": "tie",
+   "desc": "top.sv:334 tie .Rd2_in(forwardB_mux_out) to 1'b1",
+   "stage": "regression",
+   "regression": "load_use_stall: x9: expected 0x0000002c, got 0x00000001",
+   "secs": 4.6
+  },
+  {
+   "id": "tie:top.sv:335:Rd_in=0",
+   "family": "tie",
+   "desc": "top.sv:335 tie .Rd_in(Rd_EX) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:335:Rd_in=1",
+   "family": "tie",
+   "desc": "top.sv:335 tie .Rd_in(Rd_EX) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:336:RegWrite_in=0",
+   "family": "tie",
+   "desc": "top.sv:336 tie .RegWrite_in(RegWrite_EX) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:336:RegWrite_in=1",
+   "family": "tie",
+   "desc": "top.sv:336 tie .RegWrite_in(RegWrite_EX) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 1.0
+  },
+  {
+   "id": "tie:top.sv:337:MemRead_in=0",
+   "family": "tie",
+   "desc": "top.sv:337 tie .MemRead_in(MemRead_EX) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 1.2
+  },
+  {
+   "id": "tie:top.sv:337:MemRead_in=1",
+   "family": "tie",
+   "desc": "top.sv:337 tie .MemRead_in(MemRead_EX) to 1'b1",
+   "stage": "done",
+   "regression": "60 tests",
+   "riscv": "ok",
+   "replay_fixed": [],
+   "truncated": 0,
+   "scan_programs": 20,
+   "cost": {
+    "store_heavy": 27,
+    "mem_copy": 42,
+    "table_lookup": 102,
+    "branch_loop": 55,
+    "mixed": 57
+   },
+   "probe": {
+    "miss": 8,
+    "store_real": 3,
+    "store_silent": 0
+   },
+   "secs": 46.9
+  },
+  {
+   "id": "tie:top.sv:338:MemWrite_in=0",
+   "family": "tie",
+   "desc": "top.sv:338 tie .MemWrite_in(MemWrite_EX) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 1.6
+  },
+  {
+   "id": "tie:top.sv:338:MemWrite_in=1",
+   "family": "tie",
+   "desc": "top.sv:338 tie .MemWrite_in(MemWrite_EX) to 1'b1",
+   "stage": "regression",
+   "regression": "branch_beq_gap0: mem[0] (byte 0): expected 0x00000000, got 0x24ff0000",
+   "secs": 1.7
+  },
+  {
+   "id": "tie:top.sv:339:MemtoReg_in=0",
+   "family": "tie",
+   "desc": "top.sv:339 tie .MemtoReg_in({1'b0, MemtoReg_EX == 2'b01}) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 1.2
+  },
+  {
+   "id": "tie:top.sv:339:MemtoReg_in=1",
+   "family": "tie",
+   "desc": "top.sv:339 tie .MemtoReg_in({1'b0, MemtoReg_EX == 2'b01}) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:340:jump_in=0",
+   "family": "tie",
+   "desc": "top.sv:340 tie .jump_in(jump_EX) to 1'b0",
+   "stage": "done",
+   "regression": "60 tests",
+   "riscv": "ok",
+   "replay_fixed": [],
+   "truncated": 0,
+   "scan_programs": 20,
+   "cost": {
+    "store_heavy": 19,
+    "mem_copy": 42,
+    "table_lookup": 110,
+    "branch_loop": 47,
+    "mixed": 25
+   },
+   "probe": {
+    "miss": 8,
+    "store_real": 3,
+    "store_silent": 0
+   },
+   "secs": 50.1
+  },
+  {
+   "id": "tie:top.sv:340:jump_in=1",
+   "family": "tie",
+   "desc": "top.sv:340 tie .jump_in(jump_EX) to 1'b1",
+   "stage": "done",
+   "regression": "60 tests",
+   "riscv": "ok",
+   "replay_fixed": [],
+   "truncated": 0,
+   "scan_programs": 20,
+   "cost": {
+    "store_heavy": 19,
+    "mem_copy": 42,
+    "table_lookup": 110,
+    "branch_loop": 47,
+    "mixed": 25
+   },
+   "probe": {
+    "miss": 8,
+    "store_real": 3,
+    "store_silent": 0
+   },
+   "secs": 50.7
+  },
+  {
+   "id": "tie:top.sv:341:PC_branch_in=0",
+   "family": "tie",
+   "desc": "top.sv:341 tie .PC_branch_in(branch_target_EX) to 1'b0",
+   "stage": "done",
+   "regression": "60 tests",
+   "riscv": "ok",
+   "replay_fixed": [],
+   "truncated": 0,
+   "scan_programs": 20,
+   "cost": {
+    "store_heavy": 19,
+    "mem_copy": 42,
+    "table_lookup": 110,
+    "branch_loop": 47,
+    "mixed": 25
+   },
+   "probe": {
+    "miss": 8,
+    "store_real": 3,
+    "store_silent": 0
+   },
+   "secs": 50.8
+  },
+  {
+   "id": "tie:top.sv:341:PC_branch_in=1",
+   "family": "tie",
+   "desc": "top.sv:341 tie .PC_branch_in(branch_target_EX) to 1'b1",
+   "stage": "done",
+   "regression": "60 tests",
+   "riscv": "ok",
+   "replay_fixed": [],
+   "truncated": 0,
+   "scan_programs": 20,
+   "cost": {
+    "store_heavy": 19,
+    "mem_copy": 42,
+    "table_lookup": 110,
+    "branch_loop": 47,
+    "mixed": 25
+   },
+   "probe": {
+    "miss": 8,
+    "store_real": 3,
+    "store_silent": 0
+   },
+   "secs": 51.2
+  },
+  {
+   "id": "tie:top.sv:342:ALU_result_out=0",
+   "family": "tie",
+   "desc": "top.sv:342 tie .ALU_result_out(ALU_result_MEM) to 1'b0",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:342:ALU_result_out=1",
+   "family": "tie",
+   "desc": "top.sv:342 tie .ALU_result_out(ALU_result_MEM) to 1'b1",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:343:Rd2_out=0",
+   "family": "tie",
+   "desc": "top.sv:343 tie .Rd2_out(Rd2_MEM) to 1'b0",
+   "stage": "compile",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:343:Rd2_out=1",
+   "family": "tie",
+   "desc": "top.sv:343 tie .Rd2_out(Rd2_MEM) to 1'b1",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:344:Rd_out=0",
+   "family": "tie",
+   "desc": "top.sv:344 tie .Rd_out(Rd_MEM) to 1'b0",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:344:Rd_out=1",
+   "family": "tie",
+   "desc": "top.sv:344 tie .Rd_out(Rd_MEM) to 1'b1",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:345:RegWrite_out=0",
+   "family": "tie",
+   "desc": "top.sv:345 tie .RegWrite_out(RegWrite_MEM) to 1'b0",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:345:RegWrite_out=1",
+   "family": "tie",
+   "desc": "top.sv:345 tie .RegWrite_out(RegWrite_MEM) to 1'b1",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:346:MemRead_out=0",
+   "family": "tie",
+   "desc": "top.sv:346 tie .MemRead_out(MemRead_MEM) to 1'b0",
+   "stage": "compile",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:346:MemRead_out=1",
+   "family": "tie",
+   "desc": "top.sv:346 tie .MemRead_out(MemRead_MEM) to 1'b1",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:347:MemWrite_out=0",
+   "family": "tie",
+   "desc": "top.sv:347 tie .MemWrite_out(MemWrite_MEM) to 1'b0",
+   "stage": "compile",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:347:MemWrite_out=1",
+   "family": "tie",
+   "desc": "top.sv:347 tie .MemWrite_out(MemWrite_MEM) to 1'b1",
+   "stage": "compile",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:348:MemtoReg_out=0",
+   "family": "tie",
+   "desc": "top.sv:348 tie .MemtoReg_out(MemtoReg_MEM) to 1'b0",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:348:MemtoReg_out=1",
+   "family": "tie",
+   "desc": "top.sv:348 tie .MemtoReg_out(MemtoReg_MEM) to 1'b1",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:349:jump_out=0",
+   "family": "tie",
+   "desc": "top.sv:349 tie .jump_out(jump_MEM) to 1'b0",
+   "stage": "compile",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:349:jump_out=1",
+   "family": "tie",
+   "desc": "top.sv:349 tie .jump_out(jump_MEM) to 1'b1",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:350:PC_branch_out=0",
+   "family": "tie",
+   "desc": "top.sv:350 tie .PC_branch_out(PC_branch_MEM) to 1'b0",
+   "stage": "compile",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:350:PC_branch_out=1",
+   "family": "tie",
+   "desc": "top.sv:350 tie .PC_branch_out(PC_branch_MEM) to 1'b1",
+   "stage": "compile",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:351:funct3_in=0",
+   "family": "tie",
+   "desc": "top.sv:351 tie .funct3_in(funct3_EX) to 1'b0",
+   "stage": "regression",
+   "regression": "store_forwarding: x9: expected 0x00000234, got 0x00000034",
+   "secs": 3.9
+  },
+  {
+   "id": "tie:top.sv:351:funct3_in=1",
+   "family": "tie",
+   "desc": "top.sv:351 tie .funct3_in(funct3_EX) to 1'b1",
+   "stage": "regression",
+   "regression": "mem_byte_half_word: x8: expected 0x007f00ff, got 0xffffffff",
+   "secs": 3.8
+  },
+  {
+   "id": "tie:top.sv:352:funct3_out=0",
+   "family": "tie",
+   "desc": "top.sv:352 tie .funct3_out(funct3_MEM) to 1'b0",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:352:funct3_out=1",
+   "family": "tie",
+   "desc": "top.sv:352 tie .funct3_out(funct3_MEM) to 1'b1",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:353:hold=0",
+   "family": "tie",
+   "desc": "top.sv:353 tie .hold(mem_stall) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 1.0
+  },
+  {
+   "id": "tie:top.sv:353:hold=1",
+   "family": "tie",
+   "desc": "top.sv:353 tie .hold(mem_stall) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:362:MemWrite=0",
+   "family": "tie",
+   "desc": "top.sv:362 tie .MemWrite(MemWrite_MEM & ~mem_stall) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 1.2
+  },
+  {
+   "id": "tie:top.sv:362:MemWrite=1",
+   "family": "tie",
+   "desc": "top.sv:362 tie .MemWrite(MemWrite_MEM & ~mem_stall) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 1.0
+  },
+  {
+   "id": "tie:top.sv:363:MemRead=0",
+   "family": "tie",
+   "desc": "top.sv:363 tie .MemRead(MemRead_MEM) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 1.1
+  },
+  {
+   "id": "tie:top.sv:363:MemRead=1",
+   "family": "tie",
+   "desc": "top.sv:363 tie .MemRead(MemRead_MEM) to 1'b1",
+   "stage": "done",
+   "regression": "60 tests",
+   "riscv": "ok",
+   "replay_fixed": [],
+   "truncated": 0,
+   "scan_programs": 20,
+   "cost": {
+    "store_heavy": 19,
+    "mem_copy": 42,
+    "table_lookup": 110,
+    "branch_loop": 47,
+    "mixed": 25
+   },
+   "probe": {
+    "miss": 8,
+    "store_real": 3,
+    "store_silent": 0
+   },
+   "secs": 53.5
+  },
+  {
+   "id": "tie:top.sv:364:funct3=0",
+   "family": "tie",
+   "desc": "top.sv:364 tie .funct3(funct3_MEM) to 1'b0",
+   "stage": "regression",
+   "regression": "store_forwarding: x9: expected 0x00000234, got 0x00000034",
+   "secs": 4.1
+  },
+  {
+   "id": "tie:top.sv:364:funct3=1",
+   "family": "tie",
+   "desc": "top.sv:364 tie .funct3(funct3_MEM) to 1'b1",
+   "stage": "regression",
+   "regression": "mem_byte_half_word: x8: expected 0x007f00ff, got 0xffffffff",
+   "secs": 4.0
+  },
+  {
+   "id": "tie:top.sv:365:read_address=0",
+   "family": "tie",
+   "desc": "top.sv:365 tie .read_address(ALU_result_MEM) to 1'b0",
+   "stage": "regression",
+   "regression": "load_use_stall: x1: expected 0x00000004, got 0x00000000",
+   "secs": 3.9
+  },
+  {
+   "id": "tie:top.sv:365:read_address=1",
+   "family": "tie",
+   "desc": "top.sv:365 tie .read_address(ALU_result_MEM) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 1.1
+  },
+  {
+   "id": "tie:top.sv:366:Write_data=0",
+   "family": "tie",
+   "desc": "top.sv:366 tie .Write_data(Rd2_MEM) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 1.1
+  },
+  {
+   "id": "tie:top.sv:366:Write_data=1",
+   "family": "tie",
+   "desc": "top.sv:366 tie .Write_data(Rd2_MEM) to 1'b1",
+   "stage": "regression",
+   "regression": "load_use_stall: x9: expected 0x0000002c, got 0x00000001",
+   "secs": 4.0
+  },
+  {
+   "id": "tie:top.sv:367:MemData_out=0",
+   "family": "tie",
+   "desc": "top.sv:367 tie .MemData_out(DataMem_out_MEM) to 1'b0",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:367:MemData_out=1",
+   "family": "tie",
+   "desc": "top.sv:367 tie .MemData_out(DataMem_out_MEM) to 1'b1",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:368:silent_store=0",
+   "family": "tie",
+   "desc": "top.sv:368 tie .silent_store(silent_MEM) to 1'b0",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:368:silent_store=1",
+   "family": "tie",
+   "desc": "top.sv:368 tie .silent_store(silent_MEM) to 1'b1",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:375:MemData_in=0",
+   "family": "tie",
+   "desc": "top.sv:375 tie .MemData_in(DataMem_out_MEM) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 1.2
+  },
+  {
+   "id": "tie:top.sv:375:MemData_in=1",
+   "family": "tie",
+   "desc": "top.sv:375 tie .MemData_in(DataMem_out_MEM) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 1.1
+  },
+  {
+   "id": "tie:top.sv:376:ALU_result_in=0",
+   "family": "tie",
+   "desc": "top.sv:376 tie .ALU_result_in(ALU_result_MEM) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:376:ALU_result_in=1",
+   "family": "tie",
+   "desc": "top.sv:376 tie .ALU_result_in(ALU_result_MEM) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:377:Rd_in=0",
+   "family": "tie",
+   "desc": "top.sv:377 tie .Rd_in(Rd_MEM) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:377:Rd_in=1",
+   "family": "tie",
+   "desc": "top.sv:377 tie .Rd_in(Rd_MEM) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:378:RegWrite_in=0",
+   "family": "tie",
+   "desc": "top.sv:378 tie .RegWrite_in(RegWrite_MEM) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.3
+  },
+  {
+   "id": "tie:top.sv:378:RegWrite_in=1",
+   "family": "tie",
+   "desc": "top.sv:378 tie .RegWrite_in(RegWrite_MEM) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 1.0
+  },
+  {
+   "id": "tie:top.sv:379:MemtoReg_in=0",
+   "family": "tie",
+   "desc": "top.sv:379 tie .MemtoReg_in(MemtoReg_MEM) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 1.0
+  },
+  {
+   "id": "tie:top.sv:379:MemtoReg_in=1",
+   "family": "tie",
+   "desc": "top.sv:379 tie .MemtoReg_in(MemtoReg_MEM) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:380:MemData_out=0",
+   "family": "tie",
+   "desc": "top.sv:380 tie .MemData_out(MemData_WB) to 1'b0",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:380:MemData_out=1",
+   "family": "tie",
+   "desc": "top.sv:380 tie .MemData_out(MemData_WB) to 1'b1",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:381:ALU_result_out=0",
+   "family": "tie",
+   "desc": "top.sv:381 tie .ALU_result_out(ALU_result_WB) to 1'b0",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:381:ALU_result_out=1",
+   "family": "tie",
+   "desc": "top.sv:381 tie .ALU_result_out(ALU_result_WB) to 1'b1",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:382:Rd_out=0",
+   "family": "tie",
+   "desc": "top.sv:382 tie .Rd_out(Rd_WB) to 1'b0",
+   "stage": "compile",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:382:Rd_out=1",
+   "family": "tie",
+   "desc": "top.sv:382 tie .Rd_out(Rd_WB) to 1'b1",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:383:RegWrite_out=0",
+   "family": "tie",
+   "desc": "top.sv:383 tie .RegWrite_out(RegWrite_WB) to 1'b0",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:383:RegWrite_out=1",
+   "family": "tie",
+   "desc": "top.sv:383 tie .RegWrite_out(RegWrite_WB) to 1'b1",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:384:MemtoReg_out=0",
+   "family": "tie",
+   "desc": "top.sv:384 tie .MemtoReg_out(MemtoReg_WB) to 1'b0",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:384:MemtoReg_out=1",
+   "family": "tie",
+   "desc": "top.sv:384 tie .MemtoReg_out(MemtoReg_WB) to 1'b1",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:385:hold=0",
+   "family": "tie",
+   "desc": "top.sv:385 tie .hold(mem_stall) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 1.0
+  },
+  {
+   "id": "tie:top.sv:385:hold=1",
+   "family": "tie",
+   "desc": "top.sv:385 tie .hold(mem_stall) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:390:sel3=0",
+   "family": "tie",
+   "desc": "top.sv:390 tie .sel3(MemtoReg_WB) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 1.0
+  },
+  {
+   "id": "tie:top.sv:390:sel3=1",
+   "family": "tie",
+   "desc": "top.sv:390 tie .sel3(MemtoReg_WB) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:391:A3=0",
+   "family": "tie",
+   "desc": "top.sv:391 tie .A3(ALU_result_WB) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:391:A3=1",
+   "family": "tie",
+   "desc": "top.sv:391 tie .A3(ALU_result_WB) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "tie:top.sv:392:B3=0",
+   "family": "tie",
+   "desc": "top.sv:392 tie .B3(MemData_WB) to 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 1.2
+  },
+  {
+   "id": "tie:top.sv:392:B3=1",
+   "family": "tie",
+   "desc": "top.sv:392 tie .B3(MemData_WB) to 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 1.0
+  },
+  {
+   "id": "tie:top.sv:395:Mux3_out=0",
+   "family": "tie",
+   "desc": "top.sv:395 tie .Mux3_out(WriteBack_WB) to 1'b0",
+   "stage": "compile",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:395:Mux3_out=1",
+   "family": "tie",
+   "desc": "top.sv:395 tie .Mux3_out(WriteBack_WB) to 1'b1",
+   "stage": "compile",
+   "secs": 0.0
+  },
+  {
+   "id": "tie:top.sv:416:req=0",
+   "family": "tie",
+   "desc": "top.sv:416 tie .req(MemRead_MEM | MemWrite_MEM) to 1'b0",
+   "stage": "done",
+   "regression": "60 tests",
+   "riscv": "ok",
+   "replay_fixed": [
+    "store"
+   ],
+   "truncated": 0,
+   "scan_programs": 100,
+   "cost": {
+    "store_heavy": 8,
+    "mem_copy": 14,
+    "table_lookup": 14,
+    "branch_loop": 47,
+    "mixed": 11
+   },
+   "probe": {
+    "miss": 0,
+    "store_real": 0,
+    "store_silent": 0
+   },
+   "secs": 138.5
+  },
+  {
+   "id": "tie:top.sv:416:req=1",
+   "family": "tie",
+   "desc": "top.sv:416 tie .req(MemRead_MEM | MemWrite_MEM) to 1'b1",
+   "stage": "done",
+   "regression": "60 tests",
+   "riscv": "ok",
+   "replay_fixed": [],
+   "truncated": 0,
+   "scan_programs": 20,
+   "cost": {
+    "store_heavy": 27,
+    "mem_copy": 42,
+    "table_lookup": 102,
+    "branch_loop": 55,
+    "mixed": 57
+   },
+   "probe": {
+    "miss": 8,
+    "store_real": 3,
+    "store_silent": 0
+   },
+   "secs": 48.4
+  },
+  {
+   "id": "tie:top.sv:417:is_store=0",
+   "family": "tie",
+   "desc": "top.sv:417 tie .is_store(MemWrite_MEM) to 1'b0",
+   "stage": "done",
+   "regression": "60 tests",
+   "riscv": "ok",
+   "replay_fixed": [
+    "store"
+   ],
+   "truncated": 0,
+   "scan_programs": 100,
+   "cost": {
+    "store_heavy": 16,
+    "mem_copy": 30,
+    "table_lookup": 110,
+    "branch_loop": 47,
+    "mixed": 19
+   },
+   "probe": {
+    "miss": 8,
+    "store_real": 0,
+    "store_silent": 0
+   },
+   "secs": 137.2
+  },
+  {
+   "id": "tie:top.sv:417:is_store=1",
+   "family": "tie",
+   "desc": "top.sv:417 tie .is_store(MemWrite_MEM) to 1'b1",
+   "stage": "done",
+   "regression": "60 tests",
+   "riscv": "ok",
+   "replay_fixed": [],
+   "truncated": 0,
+   "scan_programs": 20,
+   "cost": {
+    "store_heavy": 19,
+    "mem_copy": 54,
+    "table_lookup": 134,
+    "branch_loop": 47,
+    "mixed": 28
+   },
+   "probe": {
+    "miss": 11,
+    "store_real": 3,
+    "store_silent": 0
+   },
+   "secs": 52.6
+  },
+  {
+   "id": "tie:top.sv:418:silent=0",
+   "family": "tie",
+   "desc": "top.sv:418 tie .silent(silent_MEM) to 1'b0",
+   "stage": "done",
+   "regression": "60 tests",
+   "riscv": "ok",
+   "replay_fixed": [
+    "store"
+   ],
+   "truncated": 0,
+   "scan_programs": 100,
+   "cost": {
+    "store_heavy": 34,
+    "mem_copy": 42,
+    "table_lookup": 110,
+    "branch_loop": 47,
+    "mixed": 28
+   },
+   "probe": {
+    "miss": 8,
+    "store_real": 3,
+    "store_silent": 3
+   },
+   "secs": 135.8
+  },
+  {
+   "id": "tie:top.sv:418:silent=1",
+   "family": "tie",
+   "desc": "top.sv:418 tie .silent(silent_MEM) to 1'b1",
+   "stage": "done",
+   "regression": "60 tests",
+   "riscv": "ok",
+   "replay_fixed": [
+    "store"
+   ],
+   "truncated": 0,
+   "scan_programs": 100,
+   "cost": {
+    "store_heavy": 16,
+    "mem_copy": 30,
+    "table_lookup": 110,
+    "branch_loop": 47,
+    "mixed": 19
+   },
+   "probe": {
+    "miss": 8,
+    "store_real": 0,
+    "store_silent": 0
+   },
+   "secs": 123.4
+  },
+  {
+   "id": "tie:top.sv:419:addr=0",
+   "family": "tie",
+   "desc": "top.sv:419 tie .addr(ALU_result_MEM) to 1'b0",
+   "stage": "done",
+   "regression": "60 tests",
+   "riscv": "ok",
+   "replay_fixed": [],
+   "truncated": 0,
+   "scan_programs": 20,
+   "cost": {
+    "store_heavy": 19,
+    "mem_copy": 34,
+    "table_lookup": 22,
+    "branch_loop": 47,
+    "mixed": 25
+   },
+   "probe": {
+    "miss": 0,
+    "store_real": 3,
+    "store_silent": 0
+   },
+   "secs": 53.6
+  },
+  {
+   "id": "tie:top.sv:419:addr=1",
+   "family": "tie",
+   "desc": "top.sv:419 tie .addr(ALU_result_MEM) to 1'b1",
+   "stage": "done",
+   "regression": "60 tests",
+   "riscv": "ok",
+   "replay_fixed": [],
+   "truncated": 0,
+   "scan_programs": 20,
+   "cost": {
+    "store_heavy": 19,
+    "mem_copy": 34,
+    "table_lookup": 22,
+    "branch_loop": 47,
+    "mixed": 25
+   },
+   "probe": {
+    "miss": 0,
+    "store_real": 3,
+    "store_silent": 0
+   },
+   "secs": 52.6
+  },
+  {
+   "id": "tie:top.sv:420:stall=0",
+   "family": "tie",
+   "desc": "top.sv:420 tie .stall(mem_stall) to 1'b0",
+   "stage": "compile",
+   "secs": 0.1
+  },
+  {
+   "id": "tie:top.sv:420:stall=1",
+   "family": "tie",
+   "desc": "top.sv:420 tie .stall(mem_stall) to 1'b1",
+   "stage": "compile",
+   "secs": 0.1
+  },
+  {
+   "id": "const:top.sv:104:redirect_EX=0",
+   "family": "const",
+   "desc": "top.sv:104 redirect_EX = 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "const:top.sv:104:redirect_EX=1",
+   "family": "const",
+   "desc": "top.sv:104 redirect_EX = 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.1
+  },
+  {
+   "id": "const:top.sv:106:redirect_target_EX=0",
+   "family": "const",
+   "desc": "top.sv:106 redirect_target_EX = 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.3
+  },
+  {
+   "id": "const:top.sv:106:redirect_target_EX=1",
+   "family": "const",
+   "desc": "top.sv:106 redirect_target_EX = 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.3
+  },
+  {
+   "id": "const:top.sv:108:PC_mux_IF=0",
+   "family": "const",
+   "desc": "top.sv:108 PC_mux_IF = 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.3
+  },
+  {
+   "id": "const:top.sv:108:PC_mux_IF=1",
+   "family": "const",
+   "desc": "top.sv:108 PC_mux_IF = 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.3
+  },
+  {
+   "id": "const:top.sv:173:Rs1_ID=0",
+   "family": "const",
+   "desc": "top.sv:173 Rs1_ID = 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.3
+  },
+  {
+   "id": "const:top.sv:173:Rs1_ID=1",
+   "family": "const",
+   "desc": "top.sv:173 Rs1_ID = 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.3
+  },
+  {
+   "id": "const:top.sv:174:Rs2_ID=0",
+   "family": "const",
+   "desc": "top.sv:174 Rs2_ID = 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.3
+  },
+  {
+   "id": "const:top.sv:174:Rs2_ID=1",
+   "family": "const",
+   "desc": "top.sv:174 Rs2_ID = 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "const:top.sv:175:Rd_ID=0",
+   "family": "const",
+   "desc": "top.sv:175 Rd_ID = 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "const:top.sv:175:Rd_ID=1",
+   "family": "const",
+   "desc": "top.sv:175 Rd_ID = 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "const:top.sv:176:funct3_ID=0",
+   "family": "const",
+   "desc": "top.sv:176 funct3_ID = 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.3
+  },
+  {
+   "id": "const:top.sv:176:funct3_ID=1",
+   "family": "const",
+   "desc": "top.sv:176 funct3_ID = 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.3
+  },
+  {
+   "id": "const:top.sv:177:fun7_ID=0",
+   "family": "const",
+   "desc": "top.sv:177 fun7_ID = 1'b0",
+   "stage": "regression",
+   "regression": "alu_spaced (no hazards): x5: expected 0x0000006b, got 0x0000005d",
+   "secs": 4.6
+  },
+  {
+   "id": "const:top.sv:177:fun7_ID=1",
+   "family": "const",
+   "desc": "top.sv:177 fun7_ID = 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 1.2
+  },
+  {
+   "id": "const:top.sv:204:ImmExt_ID=0",
+   "family": "const",
+   "desc": "top.sv:204 ImmExt_ID = 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.3
+  },
+  {
+   "id": "const:top.sv:204:ImmExt_ID=1",
+   "family": "const",
+   "desc": "top.sv:204 ImmExt_ID = 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.2
+  },
+  {
+   "id": "const:top.sv:324:branch_target_EX=0",
+   "family": "const",
+   "desc": "top.sv:324 branch_target_EX = 1'b0",
+   "stage": "trace-equivalence",
+   "secs": 0.3
+  },
+  {
+   "id": "const:top.sv:324:branch_target_EX=1",
+   "family": "const",
+   "desc": "top.sv:324 branch_target_EX = 1'b1",
+   "stage": "trace-equivalence",
+   "secs": 0.4
+  },
+  {
+   "id": "const:top.sv:327:jalr_target_EX=0",
+   "family": "const",
+   "desc": "top.sv:327 jalr_target_EX = 1'b0",
+   "stage": "regression",
+   "regression": "jal_jalr_link_flush: x5: expected 0x00000028, got 0x0000003c",
+   "secs": 5.5
+  },
+  {
+   "id": "const:top.sv:327:jalr_target_EX=1",
+   "family": "const",
+   "desc": "top.sv:327 jalr_target_EX = 1'b1",
+   "stage": "regression",
+   "regression": "jal_jalr_link_flush: x5: expected 0x00000028, got 0x0000003c",
+   "secs": 5.4
+  }
+ ]
+}

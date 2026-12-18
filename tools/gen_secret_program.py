@@ -1,30 +1,17 @@
 #!/usr/bin/env python3
 """
-Part C, step 2 -- secret-program generator.
+Part C -- secret-program generator.
 
-Produces matched PAIRS of RV32I programs for two-run leak testing:
-  - one shared random instruction body (the "public" program), generated
-    once per seed, reusing test_pipeline.py's op tables so there is a
-    single source of truth for the ISA encoding;
-  - two different short prologues that load different values into a fixed
-    pair of SECRET_REGS before the shared body runs.
+A "case" is one random public program plus two sets of secret values:
+  * secret registers x20, x21 (set by a two-line prologue), and
+  * secret memory: 8 words at byte addresses 96..127, written into memory by the
+    testbench before the program starts (tb_trace.sv, +SECMEM).
+Both runs execute the identical body. Loads and stores always use the public base
+x30, so a secret can change what is stored or loaded, never (directly) where.
+Branches and jumps only go forward, so every program terminates.
 
-Secret registers sit in the random body's register pool like any other
-register, so the secret may (or may not, depending on the random draw)
-flow into branch conditions, ALU results, and store data as the shared
-body executes -- "some registers... marked secret", per the task.
-
-Load/store addressing always uses the fixed x30 base, exactly as in
-test_pipeline.gen_random -- a secret value can influence what gets
-STORED, never WHERE. This keeps every generated program in-bounds
-regardless of the secret's value, and it means any timing difference the
-classifier later finds can only be explained by a data value, not an
-address -- precisely the class of leak Part A's silent-store skip is (and
-the class prime+probe on the cache is NOT, since that one depends only on
-addresses, which the contract already allows).
-
-Usage (self-test, no simulator needed):
-    python3 tools/gen_secret_program.py
+Secret values are mostly small, with corner cases and some full-range words, so
+that both "happens to equal another value" and "large operand" behaviour occur.
 """
 import os
 import random
@@ -33,15 +20,11 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tests'))
 import test_pipeline as tp  # noqa: E402
 
-SECRET_REGS = (20, 21)      # extends gen_random's register pool with these two
-SECRET_RANGE = (0, 15)      # keep secrets small, matching Part B's 4-bit secrets
+SECRET_REGS = (20, 21)
+N_SECRET_WORDS = 8
 
 
-def _gen_body(seed, n=60):
-    """Same structure as test_pipeline.gen_random, with the register pool
-    widened to include SECRET_REGS, and no HALT appended (the caller
-    controls prologue + body + HALT ordering so two variants can share
-    one body)."""
+def gen_body(seed, n=40):
     rnd = random.Random(seed)
     pool = [1, 2, 3, 4, 5, 6, 7, 8] + list(SECRET_REGS)
     R = lambda: f'x{rnd.choice(pool)}'
@@ -57,69 +40,58 @@ def _gen_body(seed, n=60):
             body.append(f'{rnd.choice(list(tp.I_OPS))} {R()}, {S()}, {rnd.randint(-2048, 2047)}')
         elif k == 'sh':
             body.append(f'{rnd.choice(list(tp.SH_OPS))} {R()}, {S()}, {rnd.randint(0, 31)}')
-        elif k == 'ld':
-            op = rnd.choice(list(tp.LD_OPS))
-            step = {'lw': 4, 'lh': 2, 'lhu': 2}.get(op, 1)
-            body.append(f'{op} {R()}, {rnd.randrange(-32, 96, step)}(x30)')
-        elif k == 'st':
-            op = rnd.choice(list(tp.ST_OPS))
-            step = {'sw': 4, 'sh': 2}.get(op, 1)
-            body.append(f'{op} {S()}, {rnd.randrange(-32, 96, step)}(x30)')
-        elif k == 'br':
+        elif k in ('ld', 'st'):
+            op = rnd.choice(list(tp.LD_OPS if k == 'ld' else tp.ST_OPS))
+            step = {'lw': 4, 'sw': 4, 'lh': 2, 'lhu': 2, 'sh': 2}.get(op, 1)
+            reg = R() if k == 'ld' else S()
+            body.append(f'{op} {reg}, {rnd.randrange(-32, 96, step)}(x30)')
+        elif k in ('br', 'jal'):
             t = min(i + 1 + rnd.randint(1, 4), n)
             labels.setdefault(t, f'L{t}')
-            body.append(f'{rnd.choice(list(tp.BR_OPS))} {S()}, {S()}, {labels[t]}')
-        elif k == 'jal':
-            t = min(i + 1 + rnd.randint(1, 4), n)
-            labels.setdefault(t, f'L{t}')
-            body.append(f'jal {R()}, {labels[t]}')
+            if k == 'br':
+                body.append(f'{rnd.choice(list(tp.BR_OPS))} {S()}, {S()}, {labels[t]}')
+            else:
+                body.append(f'jal {R()}, {labels[t]}')
         else:
             body.append(f'{rnd.choice(["lui", "auipc"])} {R()}, {rnd.randint(0, 0xFFFFF)}')
-    lines = ['addi x30, x0, 32']           # public data base, unchanged from gen_random
+    lines = ['addi x30, x0, 32']
     for i, ins in enumerate(body):
         if i in labels:
             lines.append(labels[i] + ':')
         lines.append(ins)
     if n in labels:
         lines.append(labels[n] + ':')
-    return '\n'.join(lines)
+    return lines
 
 
-def _prologue(secret_vals):
-    return '\n'.join(f'addi x{r}, x0, {v}' for r, v in zip(SECRET_REGS, secret_vals))
+def _value(rng, wide):
+    r = rng.random()
+    if r < 0.6:
+        return rng.randint(0, 7)
+    if r < 0.8:
+        return rng.choice([0, 1, -1, -2048, 2047])
+    return rng.randint(-(1 << 31), (1 << 31) - 1) if wide else rng.randint(-2048, 2047)
 
 
-def gen_pair(seed, n=60, rng=None):
-    """Return (asm_a, asm_b, secrets_a, secrets_b): two full assembly
-    texts sharing the same random body, differing only in the secret
-    values loaded into SECRET_REGS before the body runs. secrets_a and
-    secrets_b always differ in at least one register, so the pair always
-    genuinely tests a secret-dependent difference."""
-    rng = rng or random.Random(seed ^ 0xC0FFEE)
-    body = _gen_body(seed, n)
+def gen_case(seed, n=40):
+    rng = random.Random(seed ^ 0xC0FFEE)
     while True:
-        secrets_a = tuple(rng.randint(*SECRET_RANGE) for _ in SECRET_REGS)
-        secrets_b = tuple(rng.randint(*SECRET_RANGE) for _ in SECRET_REGS)
-        if secrets_a != secrets_b:
+        regs = [tuple(_value(rng, False) for _ in SECRET_REGS) for _ in range(2)]
+        mem = [tuple(_value(rng, True) & 0xFFFFFFFF for _ in range(N_SECRET_WORDS))
+               for _ in range(2)]
+        if regs[0] != regs[1] or mem[0] != mem[1]:
             break
-    asm_a = _prologue(secrets_a) + '\n' + body + tp.HALT
-    asm_b = _prologue(secrets_b) + '\n' + body + tp.HALT
-    return asm_a, asm_b, secrets_a, secrets_b
+    return {'body': gen_body(seed, n), 'regs': regs, 'mem': mem}
+
+
+def asm(case, which):
+    prologue = [f'addi x{r}, x0, {v}' for r, v in zip(SECRET_REGS, case['regs'][which])]
+    return '\n'.join(prologue + case['body']) + tp.HALT
 
 
 if __name__ == '__main__':
-    # Self-test: generate a few pairs, confirm both assemble, and confirm
-    # the two variants of each pair are byte-identical AFTER the prologue
-    # -- i.e. truly "same public instructions, different secret".
-    for seed in range(5):
-        asm_a, asm_b, sa, sb = gen_pair(seed, n=20)
-        words_a = tp.assemble(asm_a)
-        words_b = tp.assemble(asm_b)
-        n_prologue = len(SECRET_REGS)
-        body_a, body_b = words_a[n_prologue:], words_b[n_prologue:]
-        same_body = (body_a == body_b)
-        print(f'seed={seed}: secrets_a={sa} secrets_b={sb}, '
-             f'{len(words_a)} words, body identical after prologue: {same_body}')
-        assert same_body, 'bodies must be identical -- only the prologue may differ'
-        assert sa != sb, 'a pair must always differ in at least one secret register'
+    for seed in range(20):
+        c = gen_case(seed)
+        a, b = tp.assemble(asm(c, 0)), tp.assemble(asm(c, 1))
+        assert len(a) == len(b) and a[2:] == b[2:]
     print('self-test OK')

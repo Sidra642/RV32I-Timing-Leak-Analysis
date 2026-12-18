@@ -16,6 +16,15 @@ module tb_trace;
                          uut.tr.pc_WB, uut.tr.opA_WB, uut.tr.opB_WB);
         end
 
+    // Secret data-memory words (8 words from byte address 96), written directly into
+    // memory before the program starts, so no instruction of the program touches them.
+    reg [1023:0] secfile;
+    initial begin
+        #1;
+        if ($value$plusargs("SECMEM=%s", secfile))
+            $readmemh(secfile, uut.Data_Mem_inst.D_Memory, 24, 31);
+    end
+
     initial begin
         if (!$value$plusargs("CYCLES=%d", cycles)) cycles = 200;
         repeat (2) @(posedge clk);

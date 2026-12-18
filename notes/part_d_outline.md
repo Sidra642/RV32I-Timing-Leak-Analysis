@@ -1,3 +1,7 @@
+> **SUPERSEDED (2026-12-18).** This is the original plan, kept for the history. Its predictions
+> (two equivalent repairs, `repair.py` flipping a flag) were replaced by the tool described in
+> `REPORT.md` and `results/part_d_results.md`.
+
 # Part D: Fix -- outline (design only, not implemented)
 
 **Scope note.** Per email from Dean Sullivan (Dec 6, 2026), Part D is an

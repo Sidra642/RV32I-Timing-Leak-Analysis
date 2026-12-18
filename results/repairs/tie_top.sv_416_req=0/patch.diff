@@ -1,0 +1,11 @@
+--- a/top.sv
++++ b/top.sv
+@@ -413,7 +413,7 @@
+     
+     mem_timing mt (
+     .clk(clk), .reset(reset),
+-    .req(MemRead_MEM | MemWrite_MEM),
++    .req(1'b0),
+     .is_store(MemWrite_MEM),
+     .silent(silent_MEM),
+     .addr(ALU_result_MEM),

@@ -1,0 +1,11 @@
+--- a/mem_timing.sv
++++ b/mem_timing.sv
+@@ -38,7 +38,7 @@
+     wire [IDX-1:0]  idx = addr[OFFSET_BITS +: IDX];
+     wire [TAGW-1:0] t   = addr[31 : OFFSET_BITS+IDX];
+     wire hit        = (CACHE_EN == 0) || (v[idx] && tag[idx] == t);
+-    wire need_write = is_store && !(SILENT_STORE_SKIP && silent);
++    wire need_write = 1'b1;
+ 
+     wire miss_busy  = req && !hit;
+     wire write_busy = req && hit && need_write && (wcnt < WRITE_PENALTY);

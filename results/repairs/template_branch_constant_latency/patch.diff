@@ -1,0 +1,14 @@
+--- a/top.sv
++++ b/top.sv
+@@ -102,9 +102,9 @@
+ endcase
+ 
+ assign redirect_EX = (jump_EX == 2'b01) | (jump_EX == 2'b10) |
+-                     ((jump_EX == 2'b11) & branch_taken_EX);
++                     (jump_EX == 2'b11);
+ assign redirect_target_EX = (jump_EX == 2'b10) ? {jalr_target_EX[31:1], 1'b0}
+-                                                : branch_target_EX;
++                                                 : ((jump_EX == 2'b11) && !branch_taken_EX) ? (PC_EX + 32'd4) : branch_target_EX;
+ assign PC_mux_IF = redirect_EX ? redirect_target_EX : PC_next_IF;
+ 
+ 

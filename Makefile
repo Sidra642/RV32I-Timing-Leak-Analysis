@@ -1,28 +1,43 @@
 # Leak, Find, Fix -- one command per result.
 # Override any variable on the command line, e.g.:
 #   make campaign SEEDS=10 MAX_PROGRAMS=200
-#   make repair RISCV_TESTS=/path/to/riscv-tests
+#   make campaign SEED_LIST=7,99,1234          # someone else's seeds
+#   make campaign SRC=/path/to/modified/RTL    # an unseen version of the core
+#   make repair RISCV_TESTS=/path/to/riscv-tests SRC=/path/to/modified/RTL
 
 RISCV_TESTS   ?= $(HOME)/riscv-tests
+SRC           ?= RTL
 SEEDS         ?= 5
+SEED_BASE     ?= 0
+SEED_LIST     ?=
 MAX_PROGRAMS  ?= 100
 BODY_N        ?= 40
-WEAK_SEEDS    ?= 1
-WEAK_PROGRAMS ?= 5
+JOBS          ?= $(shell nproc)
 
-.PHONY: all regress riscv-tests attack-cache attack-silentstore attacks \
+SEED_ARGS = $(if $(SEED_LIST),--seed-list $(SEED_LIST),--seeds $(SEEDS) --seed-base $(SEED_BASE))
+
+.PHONY: all selftest regress riscv-tests attack-cache attack-silentstore attacks \
         campaign repair clean-results
 
-all: regress riscv-tests attacks campaign repair
+all: selftest regress riscv-tests attacks campaign repair
+
+## sanity checks of every tool module (no result files are produced)
+selftest:
+	python3 tools/gen_secret_program.py
+	python3 tools/contracts.py
+	python3 tools/run_pair.py
+	python3 tools/shrink.py
+	python3 tools/validate_classifier.py
 
 ## Part A -- correctness gate
 regress:
-	python3 tests/test_pipeline.py --src RTL --timeout 5
+	python3 tests/test_pipeline.py --src $(SRC) --timeout 5
 
 riscv-tests:
-	python3 tests/run_riscv_tests.py --tests $(RISCV_TESTS) --src RTL | tee results/riscv_tests.txt
+	mkdir -p results
+	python3 tests/run_riscv_tests.py --tests $(RISCV_TESTS) --src $(SRC) | tee results/riscv_tests.txt
 
-## Part B -- attacks (each writes its own results/*.csv and results/*.png)
+## Part B -- attacks (each writes results/*.csv and results/*.png)
 attack-cache:
 	python3 tools/attack_cache.py
 
@@ -31,15 +46,15 @@ attack-silentstore:
 
 attacks: attack-cache attack-silentstore
 
-## Part C -- the campaign (writes results/part_c_campaign.md)
+## Part C -- the campaign: writes results/part_c_campaign.md and results/leak_report.json
 campaign:
-	python3 tools/find_leaks.py --seeds $(SEEDS) --max-programs $(MAX_PROGRAMS) --n $(BODY_N)
+	python3 tools/find_leaks.py --src $(SRC) $(SEED_ARGS) --max-programs $(MAX_PROGRAMS) --n $(BODY_N)
 
-## Part D -- the repair search (writes results/part_d_results.md)
+## Part D -- reads results/leak_report.json (run `make campaign` first), writes
+## results/part_d_results.md and patched RTL under results/repairs/
 repair:
-	python3 tools/repair.py --tests $(RISCV_TESTS) \
-	    --weak-seeds $(WEAK_SEEDS) --weak-programs $(WEAK_PROGRAMS)
+	python3 tools/repair.py --src $(SRC) --tests $(RISCV_TESTS) --seeds $(SEEDS) \
+	    --programs $(MAX_PROGRAMS) --jobs $(JOBS)
 
-## housekeeping
 clean-results:
-	rm -f results/*.png results/*.csv results/*.md results/*.txt
+	rm -rf results/*.png results/*.csv results/*.md results/*.txt results/*.json results/repairs
